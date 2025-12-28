@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -21,14 +22,17 @@ import 'providers/settings_provider.dart';
 // Global navigator key for notification navigation
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-// Firebase Analytics instance (global for easy access)
-final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+// Firebase Analytics instance (only used on Android)
+FirebaseAnalytics? analytics;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Firebase
-  await Firebase.initializeApp();
+  // Initialize Firebase only on Android (iOS doesn't have GoogleService-Info.plist)
+  if (Platform.isAndroid) {
+    await Firebase.initializeApp();
+    analytics = FirebaseAnalytics.instance;
+  }
   
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
