@@ -14,29 +14,45 @@ jobs:
         with:
           channel: 'stable'
           architecture: x64
-      - run: flutter pub get
+          
+      - name: Install Flutter dependencies
+        run: flutter pub get
       
+      - name: Clean build
+        run: flutter clean
+        
+      - name: Get dependencies again after clean
+        run: flutter pub get
 
-      - run: pod repo update
+      - name: Update CocoaPods repo
+        run: pod repo update
         working-directory: ios
 
-      - run: flutter build ios --release --no-codesign
+      - name: Install CocoaPods dependencies
+        run: pod install
+        working-directory: ios
 
-      - run: mkdir Payload
+      - name: Build iOS Release
+        run: flutter build ios --release --no-codesign
+
+      - name: Create Payload directory
+        run: mkdir Payload
         working-directory: build/ios/iphoneos
 
-      - run: mv Runner.app/ Payload
+      - name: Move app to Payload
+        run: mv Runner.app/ Payload
         working-directory: build/ios/iphoneos
 
-      - name: Zip output
+      - name: Create IPA
         run: zip -qq -r -9 FlutterIpaExport.ipa Payload
         working-directory: build/ios/iphoneos
 
-      - name: Upload binaries to release
+      - name: Upload IPA to Release
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: build/ios/iphoneos/FlutterIpaExport.ipa
-          tag: v1.5
+          tag: v1.6
           overwrite: true
-          body: "Fix Notification"
+          body: "iOS 18 Compatibility Fix - All services crash-safe"
+
