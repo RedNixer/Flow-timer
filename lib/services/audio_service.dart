@@ -31,7 +31,12 @@ class AudioService {
   Future<void> init() async {
     try {
       await _player.setReleaseMode(ReleaseMode.stop);
-      _hasVibrator = await Vibration.hasVibrator() ?? false;
+      try {
+        _hasVibrator = await Vibration.hasVibrator() ?? false;
+      } catch (e) {
+        debugPrint('Vibration check failed (may not be supported): $e');
+        _hasVibrator = false;
+      }
       debugPrint('Device has vibrator: $_hasVibrator');
       await loadSettings();
     } catch (e) {
