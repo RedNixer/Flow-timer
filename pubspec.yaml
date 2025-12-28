@@ -69,7 +69,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "sito web/resources/app-icon.png"
-  remove_alpha_ios: true
+  image_path_ios: "sito web/resources/app-icon-ios.png"
+  remove_alpha_ios: false
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
