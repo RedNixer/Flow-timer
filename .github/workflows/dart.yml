@@ -35,23 +35,6 @@ jobs:
           gem install cocoapods
           cd ios && pod install --repo-update
 
-      - name: Create exportOptions.plist
-        run: |
-          cat > ios/exportOptions.plist << EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>compileBitcode</key>
-              <false/>
-              <key>method</key>
-              <string>development</string>
-              <key>signingStyle</key>
-              <string>automatic</string>
-          </dict>
-          </plist>
-          EOF
-
       - name: Build with xcodebuild (no signing)
         run: |
           cd ios
@@ -72,21 +55,20 @@ jobs:
         run: |
           cd build/ios/Build/Products/Release-iphoneos
           mkdir -p Payload
-          mv Runner.app Payload/
+          cp -r Runner.app Payload/
           zip -r -9 PointFight.ipa Payload
-          mv PointFight.ipa ../../../../
           
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: build/ios/PointFight.ipa
+          path: build/ios/Build/Products/Release-iphoneos/PointFight.ipa
 
       - name: Upload IPA to Release
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/ios/PointFight.ipa
-          tag: v2.0
+          file: build/ios/Build/Products/Release-iphoneos/PointFight.ipa
+          tag: v2.1
           overwrite: true
-          body: "iOS 18 AltStore Build - xcodebuild direct"
+          body: "iOS 18 AltStore Build - Fixed IPA path"
