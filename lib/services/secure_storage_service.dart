@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Secure storage service for sensitive data like tokens
@@ -8,7 +9,7 @@ class SecureStorageService {
       encryptedSharedPreferences: true,
     ),
     iOptions: IOSOptions(
-      accessibility: KeychainAccessibility.first_unlock_this_device,
+      accessibility: KeychainAccessibility.first_unlock,
     ),
   );
   
@@ -19,49 +20,90 @@ class SecureStorageService {
   
   /// Save auth token securely
   static Future<void> saveAuthToken(String token) async {
-    await _storage.write(key: _authTokenKey, value: token);
+    try {
+      await _storage.write(key: _authTokenKey, value: token);
+    } catch (e) {
+      debugPrint('Error saving auth token: $e');
+    }
   }
   
   /// Get auth token
   static Future<String?> getAuthToken() async {
-    return await _storage.read(key: _authTokenKey);
+    try {
+      return await _storage.read(key: _authTokenKey);
+    } catch (e) {
+      debugPrint('Error getting auth token: $e');
+      return null;
+    }
   }
   
   /// Save refresh token securely
   static Future<void> saveRefreshToken(String token) async {
-    await _storage.write(key: _refreshTokenKey, value: token);
+    try {
+      await _storage.write(key: _refreshTokenKey, value: token);
+    } catch (e) {
+      debugPrint('Error saving refresh token: $e');
+    }
   }
   
   /// Get refresh token
   static Future<String?> getRefreshToken() async {
-    return await _storage.read(key: _refreshTokenKey);
+    try {
+      return await _storage.read(key: _refreshTokenKey);
+    } catch (e) {
+      debugPrint('Error getting refresh token: $e');
+      return null;
+    }
   }
   
   /// Save user ID
   static Future<void> saveUserId(String id) async {
-    await _storage.write(key: _userIdKey, value: id);
+    try {
+      await _storage.write(key: _userIdKey, value: id);
+    } catch (e) {
+      debugPrint('Error saving user ID: $e');
+    }
   }
   
   /// Get user ID
   static Future<String?> getUserId() async {
-    return await _storage.read(key: _userIdKey);
+    try {
+      return await _storage.read(key: _userIdKey);
+    } catch (e) {
+      debugPrint('Error getting user ID: $e');
+      return null;
+    }
   }
   
   /// Clear all auth data (on logout)
   static Future<void> clearAuthData() async {
-    await _storage.delete(key: _authTokenKey);
-    await _storage.delete(key: _refreshTokenKey);
-    await _storage.delete(key: _userIdKey);
+    try {
+      await _storage.delete(key: _authTokenKey);
+      await _storage.delete(key: _refreshTokenKey);
+      await _storage.delete(key: _userIdKey);
+    } catch (e) {
+      debugPrint('Error clearing auth data: $e');
+    }
   }
   
   /// Clear all stored data
   static Future<void> clearAll() async {
-    await _storage.deleteAll();
+    try {
+      await _storage.deleteAll();
+    } catch (e) {
+      debugPrint('Error clearing all storage: $e');
+    }
   }
   
   /// Check if user has valid tokens
   static Future<bool> hasAuthToken() async {
-    final token = await getAuthToken();
-    return token != null && token.isNotEmpty;
+    try {
+      final token = await getAuthToken();
+      return token != null && token.isNotEmpty;
+    } catch (e) {
+      debugPrint('Error checking auth token: $e');
+      return false;
+    }
   }
 }
+

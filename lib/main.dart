@@ -30,25 +30,51 @@ void main() async {
   
   // Initialize Firebase only on Android (iOS doesn't have GoogleService-Info.plist)
   if (Platform.isAndroid) {
-    await Firebase.initializeApp();
-    analytics = FirebaseAnalytics.instance;
+    try {
+      await Firebase.initializeApp();
+      analytics = FirebaseAnalytics.instance;
+    } catch (e) {
+      debugPrint('Firebase init failed: $e');
+    }
   }
   
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  try {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  } catch (e) {
+    debugPrint('Orientation setting failed: $e');
+  }
   
-  // Initialize services
-  await NotificationService().init();
-  await AudioService().init();
-  await SettingsProvider().init();
+  // Initialize services with try-catch for iOS compatibility
+  try {
+    await NotificationService().init();
+  } catch (e) {
+    debugPrint('NotificationService init failed: $e');
+  }
+  
+  try {
+    await AudioService().init();
+  } catch (e) {
+    debugPrint('AudioService init failed: $e');
+  }
+  
+  try {
+    await SettingsProvider().init();
+  } catch (e) {
+    debugPrint('SettingsProvider init failed: $e');
+  }
   
   // Initialize AdMob only on Android (iOS doesn't have AdMob config)
   if (Platform.isAndroid) {
-    await AdService().init();
+    try {
+      await AdService().init();
+    } catch (e) {
+      debugPrint('AdService init failed: $e');
+    }
   }
   
   // Initialize providers
@@ -61,7 +87,11 @@ void main() async {
   });
   
   // Load auth token (will trigger stats sync if token exists)
-  await authProvider.loadToken();
+  try {
+    await authProvider.loadToken();
+  } catch (e) {
+    debugPrint('AuthProvider loadToken failed: $e');
+  }
   
   // Set notification tap callback
   NotificationService.onNotificationTap = () {

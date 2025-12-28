@@ -153,7 +153,11 @@ class AudioService {
   // Countdown beep
   Future<void> playCountdownBeep() async {
     if (_vibrationIntensity != VibrationIntensity.off && _hasVibrator) {
-      await Vibration.vibrate(duration: 30, amplitude: 100);
+      try {
+        await Vibration.vibrate(duration: 30, amplitude: 100);
+      } catch (e) {
+        debugPrint('Vibration error: $e');
+      }
     }
     await _playAsset('sounds/start_default.mp3');
   }
@@ -169,7 +173,11 @@ class AudioService {
     } else {
       // Just beep for 3, 2, 1
       if (_hasVibrator) {
-        await Vibration.vibrate(duration: 50, amplitude: 128);
+        try {
+          await Vibration.vibrate(duration: 50, amplitude: 128);
+        } catch (e) {
+          debugPrint('Vibration error: $e');
+        }
       }
     }
   }
@@ -188,7 +196,11 @@ class AudioService {
   // Simple vibrations
   Future<void> vibrateShort() async {
     if (_vibrationIntensity != VibrationIntensity.off && _hasVibrator) {
-      await Vibration.vibrate(duration: 30);
+      try {
+        await Vibration.vibrate(duration: 30);
+      } catch (e) {
+        debugPrint('Vibration error: $e');
+      }
     }
   }
 

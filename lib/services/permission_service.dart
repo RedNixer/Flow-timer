@@ -3,13 +3,17 @@ import 'package:permission_handler/permission_handler.dart';
 
 class PermissionService {
   static Future<void> requestPermissions(BuildContext context) async {
-    // Request notification permission
-    final notificationStatus = await Permission.notification.status;
-    if (notificationStatus.isDenied) {
-      final result = await Permission.notification.request();
-      if (result.isPermanentlyDenied) {
-        _showPermissionDialog(context, 'Notifiche');
+    try {
+      // Request notification permission
+      final notificationStatus = await Permission.notification.status;
+      if (notificationStatus.isDenied) {
+        final result = await Permission.notification.request();
+        if (result.isPermanentlyDenied) {
+          _showPermissionDialog(context, 'Notifiche');
+        }
       }
+    } catch (e) {
+      debugPrint('Error requesting permissions: $e');
     }
   }
 
