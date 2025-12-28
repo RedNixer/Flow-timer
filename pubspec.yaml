@@ -48,9 +48,9 @@ dependencies:
   http: ^1.1.0
   flutter_secure_storage: ^9.2.4
   url_launcher: ^6.3.2
-  google_mobile_ads: ^5.3.0
-  firebase_core: ^3.13.0
-  firebase_analytics: ^11.4.3
+  # google_mobile_ads: ^5.3.0  # Disabled - Android only
+  # firebase_core: ^3.13.0  # Disabled - causes iOS build issues
+  # firebase_analytics: ^11.4.3  # Disabled - causes iOS build issues
 
 dev_dependencies:
   flutter_test:

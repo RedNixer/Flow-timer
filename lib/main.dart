@@ -2,8 +2,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_analytics/firebase_analytics.dart';
+// Firebase and AdMob removed - causing iOS build issues
 import 'providers/timer_provider.dart';
 import 'providers/workout_provider.dart';
 import 'providers/stats_provider.dart';
@@ -16,27 +15,23 @@ import 'models/workout.dart';
 import 'utils/theme.dart';
 import 'services/notification_service.dart';
 import 'services/audio_service.dart';
-import 'services/ad_service.dart';
+// import 'services/ad_service.dart';  // Disabled
 import 'providers/settings_provider.dart';
 
 // Global navigator key for notification navigation
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
-// Firebase Analytics instance (only used on Android)
-FirebaseAnalytics? analytics;
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize Firebase only on Android (iOS doesn't have GoogleService-Info.plist)
-  if (Platform.isAndroid) {
-    try {
-      await Firebase.initializeApp();
-      analytics = FirebaseAnalytics.instance;
-    } catch (e) {
-      debugPrint('Firebase init failed: $e');
-    }
-  }
+  // Firebase disabled - causes iOS build issues
+  // if (Platform.isAndroid) {
+  //   try {
+  //     await Firebase.initializeApp();
+  //   } catch (e) {
+  //     debugPrint('Firebase init failed: $e');
+  //   }
+  // }
   
   try {
     await SystemChrome.setPreferredOrientations([
@@ -68,14 +63,14 @@ void main() async {
     debugPrint('SettingsProvider init failed: $e');
   }
   
-  // Initialize AdMob only on Android (iOS doesn't have AdMob config)
-  if (Platform.isAndroid) {
-    try {
-      await AdService().init();
-    } catch (e) {
-      debugPrint('AdService init failed: $e');
-    }
-  }
+  // AdMob disabled - causes iOS build issues
+  // if (Platform.isAndroid) {
+  //   try {
+  //     await AdService().init();
+  //   } catch (e) {
+  //     debugPrint('AdService init failed: $e');
+  //   }
+  // }
   
   // Initialize providers
   final authProvider = AuthProvider();
