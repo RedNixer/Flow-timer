@@ -45,7 +45,11 @@ void main() async {
   await NotificationService().init();
   await AudioService().init();
   await SettingsProvider().init();
-  await AdService().init(); // Initialize AdMob
+  
+  // Initialize AdMob only on Android (iOS doesn't have AdMob config)
+  if (Platform.isAndroid) {
+    await AdService().init();
+  }
   
   // Initialize providers
   final authProvider = AuthProvider();
