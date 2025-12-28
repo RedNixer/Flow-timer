@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "52356267226",
+    "project_id": "timer-info-fc702",
+    "storage_bucket": "timer-info-fc702.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:52356267226:android:5f34427a275377cd72f9e3",
+        "android_client_info": {
+          "package_name": "com.pointfight.trainer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTzqhDlz1Lu8JmC3Gr4gQfGHhAhoUjXmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
