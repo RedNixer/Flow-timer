@@ -21,14 +21,19 @@ class AdService {
     debugPrint('AdService: loadRewardedAd - Ads disabled');
   }
 
-  Future<void> showRewardedAd({
+  /// Returns true if ad was shown successfully (or simulated), false otherwise
+  Future<bool> showRewardedAd({
     required Function(dynamic, dynamic) onUserEarnedReward,
     Function()? onAdDismissed,
     Function(dynamic)? onAdFailed,
   }) async {
-    debugPrint('AdService: showRewardedAd - Ads disabled');
-    // Simulate reward for testing
+    debugPrint('AdService: showRewardedAd - Ads disabled, simulating reward');
+    // Simulate reward for testing - always give reward when ads are disabled
     onUserEarnedReward(null, null);
+    if (onAdDismissed != null) {
+      onAdDismissed();
+    }
+    return true; // Return true to indicate success
   }
 
   void dispose() {
