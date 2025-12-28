@@ -6,14 +6,15 @@ on:
 jobs:
   build-ios:
     name: 🎉 iOS Build
-    runs-on: macos-latest
+    runs-on: macos-14
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.0'
           channel: 'stable'
-          architecture: x64
+          cache: true
           
       - name: Install Flutter dependencies
         run: flutter pub get
@@ -24,34 +25,36 @@ jobs:
       - name: Get dependencies again after clean
         run: flutter pub get
 
-      - name: Update CocoaPods repo
-        run: pod repo update
-        working-directory: ios
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
 
-      - name: Install CocoaPods dependencies
-        run: pod install
-        working-directory: ios
+      - name: Install CocoaPods
+        run: |
+          gem install cocoapods
+          cd ios && pod install --repo-update
 
       - name: Build iOS Release
-        run: flutter build ios --release --no-codesign
-
-      - name: Create Payload directory
-        run: mkdir Payload
-        working-directory: build/ios/iphoneos
-
-      - name: Move app to Payload
-        run: mv Runner.app/ Payload
-        working-directory: build/ios/iphoneos
-
-      - name: Create IPA
-        run: zip -qq -r -9 FlutterIpaExport.ipa Payload
-        working-directory: build/ios/iphoneos
+        run: |
+          flutter build ios --release --no-codesign
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          mv Runner.app Payload/
+          zip -r -9 PointFight.ipa Payload
+          
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: build/ios/iphoneos/PointFight.ipa
 
       - name: Upload IPA to Release
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/ios/iphoneos/FlutterIpaExport.ipa
-          tag: v1.7
+          file: build/ios/iphoneos/PointFight.ipa
+          tag: v1.8
           overwrite: true
-          body: "iOS 18 Compatibility Fix - All services crash-safe"
+          body: "iOS 18 AltStore Compatible Build - macos-14 + Flutter 3.24"
