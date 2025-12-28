@@ -52,6 +52,6 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: build/ios/iphoneos/FlutterIpaExport.ipa
-          tag: v1.6
+          tag: v1.7
           overwrite: true
           body: "iOS 18 Compatibility Fix - All services crash-safe"
