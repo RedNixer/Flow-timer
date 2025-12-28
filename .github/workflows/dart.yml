@@ -35,8 +35,22 @@ jobs:
           gem install cocoapods
           cd ios && pod install --repo-update
 
-      - name: Build Flutter iOS
-        run: flutter build ios --release --no-codesign
+      - name: Create exportOptions.plist
+        run: |
+          cat > ios/exportOptions.plist << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>compileBitcode</key>
+              <false/>
+              <key>method</key>
+              <string>development</string>
+              <key>signingStyle</key>
+              <string>automatic</string>
+          </dict>
+          </plist>
+          EOF
 
       - name: Build with xcodebuild (no signing)
         run: |
@@ -45,32 +59,34 @@ jobs:
             -scheme Runner \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            CODE_SIGN_IDENTITY="" \
+            -derivedDataPath ../build/ios \
+            CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
-            ONLY_ACTIVE_ARCH=NO \
-            -allowProvisioningUpdates \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             build
 
       - name: Create IPA
         run: |
-          cd build/ios/iphoneos
+          cd build/ios/Build/Products/Release-iphoneos
           mkdir -p Payload
           mv Runner.app Payload/
           zip -r -9 PointFight.ipa Payload
+          mv PointFight.ipa ../../../../
           
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: build/ios/iphoneos/PointFight.ipa
+          path: build/ios/PointFight.ipa
 
       - name: Upload IPA to Release
         uses: svenstaro/upload-release-action@v2
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/ios/iphoneos/PointFight.ipa
-          tag: v1.9
+          file: build/ios/PointFight.ipa
+          tag: v2.0
           overwrite: true
-          body: "iOS 18 AltStore Build - No Code Signing"
+          body: "iOS 18 AltStore Build - xcodebuild direct"
