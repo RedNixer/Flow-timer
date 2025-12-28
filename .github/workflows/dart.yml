@@ -35,9 +35,26 @@ jobs:
           gem install cocoapods
           cd ios && pod install --repo-update
 
-      - name: Build iOS Release
+      - name: Build Flutter iOS
+        run: flutter build ios --release --no-codesign
+
+      - name: Build with xcodebuild (no signing)
         run: |
-          flutter build ios --release --no-codesign
+          cd ios
+          xcodebuild -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            -allowProvisioningUpdates \
+            build
+
+      - name: Create IPA
+        run: |
           cd build/ios/iphoneos
           mkdir -p Payload
           mv Runner.app Payload/
@@ -54,6 +71,6 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: build/ios/iphoneos/PointFight.ipa
-          tag: v1.8
+          tag: v1.9
           overwrite: true
-          body: "iOS 18 AltStore Compatible Build - macos-14 + Flutter 3.24"
+          body: "iOS 18 AltStore Build - No Code Signing"
