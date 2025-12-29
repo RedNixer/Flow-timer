@@ -25,7 +25,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
   }
 
   void _navigateToRegister() {
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => const RegisterScreen(),
         transitionsBuilder: (_, animation, __, child) {
@@ -43,7 +43,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
   }
 
   void _navigateToLogin() {
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (_, __, ___) => const LoginScreen(),
         transitionsBuilder: (_, animation, __, child) {
