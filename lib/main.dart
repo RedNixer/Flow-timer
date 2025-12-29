@@ -9,6 +9,7 @@ import 'providers/stats_provider.dart';
 import 'providers/auth_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/auth_choice_screen.dart';
 import 'screens/reaction_game_screen.dart';
 import 'screens/timer_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -101,6 +102,9 @@ void main() async {
   // Check if first launch (onboarding needed)
   bool isFirstLaunch = false;
   try {
+    // TEMPORARY: Reset onboarding to test welcome screen (REMOVE THIS LINE AFTER TESTING)
+    await SecureStorageService.resetOnboarding();
+    
     isFirstLaunch = !(await SecureStorageService.isOnboardingCompleted());
   } catch (e) {
     debugPrint('Error checking onboarding: $e');
@@ -147,7 +151,9 @@ class PointFightTrainerApp extends StatelessWidget {
                   if (authProv.isLoading) {
                     return const SplashScreen();
                   }
-                  return authProv.isLoggedIn ? const SplashScreen() : const LoginScreen();
+                  // If logged in, go to splash then home
+                  // If not logged in, show auth choice screen
+                  return authProv.isLoggedIn ? const SplashScreen() : const AuthChoiceScreen();
                 },
               ),
         onGenerateRoute: (settings) {

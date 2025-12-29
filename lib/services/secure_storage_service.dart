@@ -128,5 +128,14 @@ class SecureStorageService {
       return false;
     }
   }
+
+  /// Reset onboarding flag (for testing)
+  static Future<void> resetOnboarding() async {
+    try {
+      await _storage.delete(key: _onboardingKey);
+    } catch (e) {
+      debugPrint('Error resetting onboarding: $e');
+    }
+  }
 }
 
