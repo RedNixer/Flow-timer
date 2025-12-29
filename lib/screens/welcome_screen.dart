@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:point_fight/utils/theme.dart';
 import 'package:point_fight/services/secure_storage_service.dart';
-import 'package:point_fight/screens/splash_screen.dart';
+import 'package:point_fight/screens/auth_choice_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -62,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(
-          pageBuilder: (_, __, ___) => const SplashScreen(),
+          pageBuilder: (_, __, ___) => const AuthChoiceScreen(),
           transitionsBuilder: (_, animation, __, child) {
             return FadeTransition(opacity: animation, child: child);
           },
