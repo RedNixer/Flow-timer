@@ -102,9 +102,6 @@ void main() async {
   // Check if first launch (onboarding needed)
   bool isFirstLaunch = false;
   try {
-    // TEMPORARY: Reset onboarding to test welcome screen (REMOVE THIS LINE AFTER TESTING)
-    await SecureStorageService.resetOnboarding();
-    
     isFirstLaunch = !(await SecureStorageService.isOnboardingCompleted());
   } catch (e) {
     debugPrint('Error checking onboarding: $e');
