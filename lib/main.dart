@@ -8,6 +8,7 @@ import 'providers/workout_provider.dart';
 import 'providers/stats_provider.dart';
 import 'providers/auth_provider.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/reaction_game_screen.dart';
 import 'screens/timer_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -15,6 +16,7 @@ import 'models/workout.dart';
 import 'utils/theme.dart';
 import 'services/notification_service.dart';
 import 'services/audio_service.dart';
+import 'services/secure_storage_service.dart';
 // import 'services/ad_service.dart';  // Disabled
 import 'providers/settings_provider.dart';
 
@@ -96,20 +98,31 @@ void main() async {
     );
   };
   
+  // Check if first launch (onboarding needed)
+  bool isFirstLaunch = false;
+  try {
+    isFirstLaunch = !(await SecureStorageService.isOnboardingCompleted());
+  } catch (e) {
+    debugPrint('Error checking onboarding: $e');
+  }
+  
   runApp(PointFightTrainerApp(
     authProvider: authProvider,
     statsProvider: statsProvider,
+    isFirstLaunch: isFirstLaunch,
   ));
 }
 
 class PointFightTrainerApp extends StatelessWidget {
   final AuthProvider authProvider;
   final StatsProvider statsProvider;
+  final bool isFirstLaunch;
   
   const PointFightTrainerApp({
     super.key,
     required this.authProvider,
     required this.statsProvider,
+    this.isFirstLaunch = false,
   });
 
   @override
@@ -127,14 +140,16 @@ class PointFightTrainerApp extends StatelessWidget {
         title: 'Point Fight Trainer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
-        home: Consumer<AuthProvider>(
-          builder: (context, authProv, _) {
-            if (authProv.isLoading) {
-              return const SplashScreen();
-            }
-            return authProv.isLoggedIn ? const SplashScreen() : const LoginScreen();
-          },
-        ),
+        home: isFirstLaunch
+            ? const WelcomeScreen()
+            : Consumer<AuthProvider>(
+                builder: (context, authProv, _) {
+                  if (authProv.isLoading) {
+                    return const SplashScreen();
+                  }
+                  return authProv.isLoggedIn ? const SplashScreen() : const LoginScreen();
+                },
+              ),
         onGenerateRoute: (settings) {
           if (settings.name == '/reaction') {
             final workout = settings.arguments as Workout;

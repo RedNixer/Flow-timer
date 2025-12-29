@@ -105,5 +105,28 @@ class SecureStorageService {
       return false;
     }
   }
+
+  // Onboarding key
+  static const String _onboardingKey = 'onboarding_completed';
+
+  /// Save onboarding completed flag
+  Future<void> saveOnboardingCompleted() async {
+    try {
+      await _storage.write(key: _onboardingKey, value: 'true');
+    } catch (e) {
+      debugPrint('Error saving onboarding flag: $e');
+    }
+  }
+
+  /// Check if onboarding is completed
+  static Future<bool> isOnboardingCompleted() async {
+    try {
+      final value = await _storage.read(key: _onboardingKey);
+      return value == 'true';
+    } catch (e) {
+      debugPrint('Error checking onboarding: $e');
+      return false;
+    }
+  }
 }
 
