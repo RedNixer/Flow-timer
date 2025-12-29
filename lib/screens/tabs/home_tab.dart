@@ -153,28 +153,28 @@ class HomeTab extends StatelessWidget {
               children: [
                 Expanded(
                   child: _QuickActionCard(
-                    icon: Icons.speed,
-                    label: tr.speed,
+                    icon: Icons.local_fire_department,
+                    label: 'HIIT',
                     color: const Color(0xFFFF6B35),
-                    onTap: () => _startWorkoutByType(context, WorkoutType.speed),
+                    onTap: () => _startWorkoutByType(context, WorkoutType.hiit),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _QuickActionCard(
-                    icon: Icons.flash_on,
-                    label: tr.reaction,
+                    icon: Icons.timer,
+                    label: 'Tabata',
+                    color: Colors.orange,
+                    onTap: () => _startWorkoutByType(context, WorkoutType.tabata),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickActionCard(
+                    icon: Icons.directions_run,
+                    label: 'Cardio',
                     color: const Color(0xFF00D9FF),
-                    onTap: () => _startWorkoutByType(context, WorkoutType.reaction),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _QuickActionCard(
-                    icon: Icons.self_improvement,
-                    label: tr.technique,
-                    color: const Color(0xFF00FF87),
-                    onTap: () => _startWorkoutByType(context, WorkoutType.technique),
+                    onTap: () => _startWorkoutByType(context, WorkoutType.cardio),
                   ),
                 ),
               ],

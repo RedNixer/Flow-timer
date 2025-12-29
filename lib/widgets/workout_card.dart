@@ -16,12 +16,16 @@ class WorkoutCard extends StatelessWidget {
 
   Color _getTypeColor() {
     switch (workout.type) {
-      case WorkoutType.speed:
+      case WorkoutType.hiit:
         return AppColors.primaryStart;
-      case WorkoutType.reaction:
+      case WorkoutType.cardio:
         return AppColors.secondary;
-      case WorkoutType.technique:
+      case WorkoutType.strength:
         return AppColors.accent;
+      case WorkoutType.combat:
+        return AppColors.primaryEnd;
+      case WorkoutType.tabata:
+        return Colors.orange;
       case WorkoutType.custom:
         return Colors.purple;
     }
@@ -29,12 +33,16 @@ class WorkoutCard extends StatelessWidget {
 
   IconData _getTypeIcon() {
     switch (workout.type) {
-      case WorkoutType.speed:
-        return Icons.speed;
-      case WorkoutType.reaction:
-        return Icons.flash_on;
-      case WorkoutType.technique:
-        return Icons.self_improvement;
+      case WorkoutType.hiit:
+        return Icons.local_fire_department;
+      case WorkoutType.cardio:
+        return Icons.directions_run;
+      case WorkoutType.strength:
+        return Icons.fitness_center;
+      case WorkoutType.combat:
+        return Icons.sports_mma;
+      case WorkoutType.tabata:
+        return Icons.timer;
       case WorkoutType.custom:
         return Icons.tune;
     }
@@ -188,14 +196,18 @@ class WorkoutCard extends StatelessWidget {
 
   String _getIntensityLabel() {
     switch (workout.type) {
-      case WorkoutType.speed:
-        return 'High';
-      case WorkoutType.reaction:
-        return 'Medium';
-      case WorkoutType.technique:
-        return 'Low';
+      case WorkoutType.hiit:
+        return 'Alta';
+      case WorkoutType.cardio:
+        return 'Media';
+      case WorkoutType.strength:
+        return 'Alta';
+      case WorkoutType.combat:
+        return 'Alta';
+      case WorkoutType.tabata:
+        return 'Massima';
       case WorkoutType.custom:
-        return 'Custom';
+        return 'Variabile';
     }
   }
 }

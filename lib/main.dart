@@ -141,7 +141,7 @@ class PointFightTrainerApp extends StatelessWidget {
       ],
       child: MaterialApp(
         navigatorKey: navigatorKey,
-        title: 'Point Fight Trainer',
+        title: 'FLOW Timer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.darkTheme,
         home: isFirstLaunch

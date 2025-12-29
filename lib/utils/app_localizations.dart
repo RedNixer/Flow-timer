@@ -17,7 +17,7 @@ class AppLocalizations {
   // ============================================
 
   // --- GENERICHE ---
-  String get appName => _get(['Point Fight Trainer', 'Point Fight Trainer']);
+  String get appName => _get(['FLOW Timer', 'FLOW Timer']);
   String get ok => _get(['OK', 'OK']);
   String get cancel => _get(['Annulla', 'Cancel']);
   String get save => _get(['Salva', 'Save']);
@@ -141,7 +141,7 @@ class AppLocalizations {
   String get appLanguage => _get(['Lingua App', 'App Language']);
   String get info => _get(['Info', 'Info']);
   String get madeWithFlutter => _get(['Fatto con Flutter', 'Made with Flutter']);
-  String get forFighters => _get(['Per chi combatte 🥊', 'For fighters 🥊']);
+  String get forFighters => _get(['Per tutti gli atleti 💪', 'For all athletes 💪']);
 
   // --- AUTH ---
   String get login => _get(['Accedi', 'Login']);
@@ -215,7 +215,7 @@ class AppLocalizations {
 
   // --- HOME TAB ---
   String get readyToTrain => _get(['Pronto ad Allenarti?', 'Ready to Train?']);
-  String get yourJourneyStarts => _get(['Il tuo percorso per diventare un campione inizia qui', 'Your journey to become a champion starts here']);
+  String get yourJourneyStarts => _get(['Il tuo percorso verso il successo inizia qui', 'Your journey to success starts here']);
   String get daysStreak => _get(['Giorni', 'Days']);
   String get workouts => _get(['Allenamenti', 'Workouts']);
   String get tapToStart => _get(['Tocca per iniziare', 'Tap to start']);
@@ -228,7 +228,7 @@ class AppLocalizations {
 
   // --- NAV BAR ---
   String get workoutsNav => _get(['Allenamenti', 'Workouts']);
-  String get pointFight => _get(['Point Fight', 'Point Fight']);
+  String get pointFight => _get(['FLOW Timer', 'FLOW Timer']);
 
   // ============================================
   // HELPER

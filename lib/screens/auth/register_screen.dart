@@ -119,7 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   // Logo
                   Icon(
-                    Icons.sports_martial_arts,
+                    Icons.timer,
                     size: 80,
                     color: AppColors.primaryStart,
                   ),
@@ -133,7 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Unisciti a Point Fight',
+                    'Unisciti a FLOW Timer',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: AppColors.textSecondary,
                         ),

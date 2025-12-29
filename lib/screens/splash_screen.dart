@@ -75,7 +75,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ],
               ),
               child: const Icon(
-                Icons.sports_martial_arts_rounded,
+                Icons.timer_rounded,
                 size: 80,
                 color: Colors.white,
               ),
@@ -88,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
             // Title
             Text(
-              'POINT FIGHT',
+              'FLOW',
               style: Theme.of(context).textTheme.displayMedium?.copyWith(
                 fontWeight: FontWeight.w900,
                 letterSpacing: 2,
@@ -100,7 +100,7 @@ class _SplashScreenState extends State<SplashScreen> {
             .slideY(begin: 0.3, end: 0, curve: Curves.easeOut),
 
             Text(
-              'TRAINER',
+              'TIMER',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w300,
                 letterSpacing: 8,

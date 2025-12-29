@@ -316,12 +316,16 @@ class _MyCircuitsScreenState extends State<MyCircuitsScreen> {
 
   IconData _getWorkoutTypeIcon(WorkoutType type) {
     switch (type) {
-      case WorkoutType.speed:
-        return Icons.speed;
-      case WorkoutType.reaction:
-        return Icons.flash_on;
-      case WorkoutType.technique:
-        return Icons.sports_martial_arts;
+      case WorkoutType.hiit:
+        return Icons.local_fire_department;
+      case WorkoutType.cardio:
+        return Icons.directions_run;
+      case WorkoutType.strength:
+        return Icons.fitness_center;
+      case WorkoutType.combat:
+        return Icons.sports_mma;
+      case WorkoutType.tabata:
+        return Icons.timer;
       case WorkoutType.custom:
         return Icons.tune;
     }

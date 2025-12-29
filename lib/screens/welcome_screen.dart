@@ -17,10 +17,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   final List<OnboardingSlide> _slides = [
     OnboardingSlide(
-      icon: Icons.sports_martial_arts_rounded,
-      title: 'POINT FIGHT',
-      subtitle: 'TRAINER',
-      description: 'Allenati come un campione.\nIl timer professionale per ogni tipo di workout.',
+      icon: Icons.timer_rounded,
+      title: 'FLOW',
+      subtitle: 'TIMER',
+      description: 'Il tuo allenamento, il tuo ritmo.\nTimer intervallato per qualsiasi disciplina.',
       gradientColors: [AppColors.primaryStart, AppColors.primaryEnd],
       orbColor: AppColors.primaryStart,
     ),

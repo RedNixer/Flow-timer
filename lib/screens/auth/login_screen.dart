@@ -95,13 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   // Logo
                   Icon(
-                    Icons.sports_martial_arts,
+                    Icons.timer,
                     size: 80,
                     color: AppColors.primaryStart,
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Point Fight',
+                    'FLOW Timer',
                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

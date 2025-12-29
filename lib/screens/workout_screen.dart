@@ -67,24 +67,38 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: 'Velocità',
+                    label: 'HIIT',
                     color: AppColors.primaryStart,
-                    isSelected: _selectedFilter == WorkoutType.speed,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.speed),
+                    isSelected: _selectedFilter == WorkoutType.hiit,
+                    onTap: () => setState(() => _selectedFilter = WorkoutType.hiit),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: 'Reazione',
+                    label: 'Cardio',
                     color: AppColors.secondary,
-                    isSelected: _selectedFilter == WorkoutType.reaction,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.reaction),
+                    isSelected: _selectedFilter == WorkoutType.cardio,
+                    onTap: () => setState(() => _selectedFilter = WorkoutType.cardio),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: 'Tecnica',
+                    label: 'Forza',
                     color: AppColors.accent,
-                    isSelected: _selectedFilter == WorkoutType.technique,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.technique),
+                    isSelected: _selectedFilter == WorkoutType.strength,
+                    onTap: () => setState(() => _selectedFilter = WorkoutType.strength),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: 'Combat',
+                    color: AppColors.primaryEnd,
+                    isSelected: _selectedFilter == WorkoutType.combat,
+                    onTap: () => setState(() => _selectedFilter = WorkoutType.combat),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: 'Tabata',
+                    color: Colors.orange,
+                    isSelected: _selectedFilter == WorkoutType.tabata,
+                    onTap: () => setState(() => _selectedFilter = WorkoutType.tabata),
                   ),
                 ],
               ),
@@ -560,12 +574,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   Color _getTypeColor(WorkoutType type) {
     switch (type) {
-      case WorkoutType.speed:
+      case WorkoutType.hiit:
         return AppColors.primaryStart;
-      case WorkoutType.reaction:
+      case WorkoutType.cardio:
         return AppColors.secondary;
-      case WorkoutType.technique:
+      case WorkoutType.strength:
         return AppColors.accent;
+      case WorkoutType.combat:
+        return AppColors.primaryEnd;
+      case WorkoutType.tabata:
+        return Colors.orange;
       case WorkoutType.custom:
         return Colors.purple;
     }
@@ -573,12 +591,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   IconData _getTypeIcon(WorkoutType type) {
     switch (type) {
-      case WorkoutType.speed:
-        return Icons.speed;
-      case WorkoutType.reaction:
-        return Icons.flash_on;
-      case WorkoutType.technique:
-        return Icons.self_improvement;
+      case WorkoutType.hiit:
+        return Icons.local_fire_department;
+      case WorkoutType.cardio:
+        return Icons.directions_run;
+      case WorkoutType.strength:
+        return Icons.fitness_center;
+      case WorkoutType.combat:
+        return Icons.sports_mma;
+      case WorkoutType.tabata:
+        return Icons.timer;
       case WorkoutType.custom:
         return Icons.tune;
     }

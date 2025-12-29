@@ -178,10 +178,13 @@ class WorkoutProvider with ChangeNotifier {
 
   WorkoutType _parseWorkoutType(String? type) {
     switch (type) {
-      case 'speed': return WorkoutType.speed;
-      case 'reaction': return WorkoutType.reaction;
-      case 'technique': return WorkoutType.technique;
-      default: return WorkoutType.technique;
+      case 'hiit': return WorkoutType.hiit;
+      case 'cardio': return WorkoutType.cardio;
+      case 'strength': return WorkoutType.strength;
+      case 'combat': return WorkoutType.combat;
+      case 'tabata': return WorkoutType.tabata;
+      case 'custom': return WorkoutType.custom;
+      default: return WorkoutType.hiit;
     }
   }
 
