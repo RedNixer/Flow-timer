@@ -58,7 +58,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   Future<void> _completeOnboarding() async {
-    await SecureStorageService().saveOnboardingCompleted();
+    await SecureStorageService.saveOnboardingCompleted();
     if (mounted) {
       Navigator.of(context).pushReplacement(
         PageRouteBuilder(

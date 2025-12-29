@@ -63,6 +63,9 @@ class ApiService {
         case 'POST':
           response = await http.post(url, headers: requestHeaders, body: body).timeout(timeout);
           break;
+        case 'DELETE':
+          response = await http.delete(url, headers: requestHeaders, body: body).timeout(timeout);
+          break;
         default:
           throw ApiException('Metodo HTTP non supportato');
       }
@@ -273,11 +276,10 @@ class ApiService {
   /// Delete user account permanently (GDPR compliance)
   Future<Map<String, dynamic>> deleteAccount(String token) async {
     final response = await _makeRequest(
-      method: 'POST',
+      method: 'DELETE',
       endpoint: '/account/delete.php',
       headers: {
         'Authorization': 'Bearer $token',
-        'X-HTTP-Method-Override': 'DELETE',
       },
     );
     return _parseResponse(response);

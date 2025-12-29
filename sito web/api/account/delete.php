@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: DELETE, OPTIONS');
+header('Access-Control-Allow-Methods: DELETE, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -9,10 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-require_once '../config/database.php';
-require_once '../config/jwt.php';
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/jwt.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'DELETE') {
+// Accept DELETE or POST (for compatibility with some clients)
+if ($_SERVER['REQUEST_METHOD'] !== 'DELETE' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['error' => 'Method not allowed']);
     exit();
@@ -36,40 +37,32 @@ try {
     $userId = $decoded->user_id;
 
     // Begin transaction
-    $conn->begin_transaction();
+    $pdo->beginTransaction();
 
     try {
         // Delete all user's workout stats (CASCADE should handle this, but being explicit)
-        $stmt = $conn->prepare("DELETE FROM workout_stats WHERE user_id = ?");
-        $stmt->bind_param("i", $userId);
-        $stmt->execute();
-        $stmt->close();
+        $stmt = $pdo->prepare("DELETE FROM workout_stats WHERE user_id = ?");
+        $stmt->execute([$userId]);
 
         // Delete all user's purchases
-        $stmt = $conn->prepare("DELETE FROM purchases WHERE user_id = ?");
-        $stmt->bind_param("i", $userId);
-        $stmt->execute();
-        $stmt->close();
+        $stmt = $pdo->prepare("DELETE FROM purchases WHERE user_id = ?");
+        $stmt->execute([$userId]);
 
         // Delete user from team if present
-        $stmt = $conn->prepare("UPDATE users SET team_id = NULL WHERE id = ?");
-        $stmt->bind_param("i", $userId);
-        $stmt->execute();
-        $stmt->close();
+        $stmt = $pdo->prepare("UPDATE users SET team_id = NULL WHERE id = ?");
+        $stmt->execute([$userId]);
 
         // Finally, delete the user
-        $stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
-        $stmt->bind_param("i", $userId);
-        $stmt->execute();
-        $affected = $stmt->affected_rows;
-        $stmt->close();
+        $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $affected = $stmt->rowCount();
 
         if ($affected === 0) {
             throw new Exception('Utente non trovato');
         }
 
         // Commit transaction
-        $conn->commit();
+        $pdo->commit();
 
         http_response_code(200);
         echo json_encode([
@@ -78,7 +71,7 @@ try {
         ]);
 
     } catch (Exception $e) {
-        $conn->rollback();
+        $pdo->rollBack();
         throw $e;
     }
 

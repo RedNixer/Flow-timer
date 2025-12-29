@@ -110,7 +110,7 @@ class SecureStorageService {
   static const String _onboardingKey = 'onboarding_completed';
 
   /// Save onboarding completed flag
-  Future<void> saveOnboardingCompleted() async {
+  static Future<void> saveOnboardingCompleted() async {
     try {
       await _storage.write(key: _onboardingKey, value: 'true');
     } catch (e) {

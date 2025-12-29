@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-require_once '../config/database.php';
-require_once '../config/jwt.php';
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/jwt.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
@@ -36,12 +36,9 @@ try {
     $userId = $decoded->user_id;
 
     // Get user data
-    $stmt = $conn->prepare("SELECT id, email, username, is_premium, subscription_plan, created_at FROM users WHERE id = ?");
-    $stmt->bind_param("i", $userId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $user = $result->fetch_assoc();
-    $stmt->close();
+    $stmt = $pdo->prepare("SELECT id, email, username, is_premium, subscription_plan, team_id, created_at FROM users WHERE id = ?");
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch();
 
     if (!$user) {
         http_response_code(404);
@@ -50,30 +47,21 @@ try {
     }
 
     // Get workout stats
-    $stmt = $conn->prepare("
+    $stmt = $pdo->prepare("
         SELECT workout_title, workout_type, duration_seconds, rounds_completed, completed_at 
         FROM workout_stats 
         WHERE user_id = ? 
         ORDER BY completed_at DESC
     ");
-    $stmt->bind_param("i", $userId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $stats = [];
-    while ($row = $result->fetch_assoc()) {
-        $stats[] = $row;
-    }
-    $stmt->close();
+    $stmt->execute([$userId]);
+    $stats = $stmt->fetchAll();
 
     // Get team info if exists
     $teamInfo = null;
     if ($user['team_id'] ?? null) {
-        $stmt = $conn->prepare("SELECT name FROM teams WHERE id = ?");
-        $stmt->bind_param("i", $user['team_id']);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $teamInfo = $result->fetch_assoc();
-        $stmt->close();
+        $stmt = $pdo->prepare("SELECT name FROM teams WHERE id = ?");
+        $stmt->execute([$user['team_id']]);
+        $teamInfo = $stmt->fetch();
     }
 
     // Prepare export data
