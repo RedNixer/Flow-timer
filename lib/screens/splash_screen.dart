@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:point_fight/screens/home_screen.dart';
-import 'package:point_fight/services/audio_service.dart';
-import 'package:point_fight/services/permission_service.dart';
-import 'package:point_fight/utils/theme.dart';
+import 'package:flow_timer/screens/home_screen.dart';
+import 'package:flow_timer/services/audio_service.dart';
+import 'package:flow_timer/services/permission_service.dart';
+import 'package:flow_timer/utils/theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

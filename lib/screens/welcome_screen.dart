@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:point_fight/utils/theme.dart';
-import 'package:point_fight/services/secure_storage_service.dart';
-import 'package:point_fight/screens/auth_choice_screen.dart';
+import 'package:flow_timer/utils/theme.dart';
+import 'package:flow_timer/services/secure_storage_service.dart';
+import 'package:flow_timer/screens/auth_choice_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});

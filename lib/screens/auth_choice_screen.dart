@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:point_fight/utils/theme.dart';
-import 'package:point_fight/screens/auth/login_screen.dart';
-import 'package:point_fight/screens/auth/register_screen.dart';
-import 'package:point_fight/screens/home_screen.dart';
-import 'package:point_fight/services/permission_service.dart';
+import 'package:flow_timer/utils/theme.dart';
+import 'package:flow_timer/screens/auth/login_screen.dart';
+import 'package:flow_timer/screens/auth/register_screen.dart';
+import 'package:flow_timer/screens/home_screen.dart';
+import 'package:flow_timer/services/permission_service.dart';
 
 /// Screen shown after onboarding to let user choose their auth path
 class AuthChoiceScreen extends StatefulWidget {
