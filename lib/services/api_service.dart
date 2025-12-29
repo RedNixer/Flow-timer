@@ -253,6 +253,7 @@ class ApiService {
     return _parseResponse(response);
   }
 
+
   Future<Map<String, dynamic>> resetPassword(String email, String code, String newPassword) async {
     final response = await _makeRequest(
       method: 'POST',
@@ -263,6 +264,31 @@ class ApiService {
         'new_password': newPassword,
         'user_type': 'user'
       }),
+    );
+    return _parseResponse(response);
+  }
+
+  // ============ ACCOUNT MANAGEMENT (GDPR) ============
+
+  /// Delete user account permanently (GDPR compliance)
+  Future<Map<String, dynamic>> deleteAccount(String token) async {
+    final response = await _makeRequest(
+      method: 'POST',
+      endpoint: '/account/delete.php',
+      headers: {
+        'Authorization': 'Bearer $token',
+        'X-HTTP-Method-Override': 'DELETE',
+      },
+    );
+    return _parseResponse(response);
+  }
+
+  /// Export all user data (GDPR data portability)
+  Future<Map<String, dynamic>> exportUserData(String token) async {
+    final response = await _makeRequest(
+      method: 'GET',
+      endpoint: '/account/export.php',
+      headers: {'Authorization': 'Bearer $token'},
     );
     return _parseResponse(response);
   }

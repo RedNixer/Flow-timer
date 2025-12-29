@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
+import 'dart:async';
+import 'dart:convert';
 import '../providers/auth_provider.dart';
 import '../providers/stats_provider.dart';
 import '../providers/workout_provider.dart';
+import '../services/api_service.dart';
+import '../services/secure_storage_service.dart';
 import '../utils/theme.dart';
 import '../utils/app_localizations.dart';
 import '../widgets/sync_status_widget.dart';
+import '../widgets/delete_account_dialog.dart';
 import 'auth/login_screen.dart';
 import 'settings_screen.dart';
 
@@ -603,6 +609,9 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildLegalInfo(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final isLoggedIn = authProvider.isLoggedIn;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.backgroundCard,
@@ -637,6 +646,25 @@ class ProfileScreen extends StatelessWidget {
             title: 'Contattaci',
             url: 'mailto:timerinfoitaly@gmail.com',
           ),
+          // GDPR Features (only for logged-in users)
+          if (isLoggedIn) ...[ 
+            Divider(color: Colors.white.withOpacity(0.1), height: 1),
+            ListTile(
+              leading: Icon(Icons.download, color: AppColors.secondary),
+              title: Text('Esporta i miei dati', style: TextStyle(color: Colors.white)),
+              subtitle: Text('Download JSON', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              trailing: Icon(Icons.chevron_right, color: AppColors.textSecondary, size: 18),
+              onTap: () => _showExportDataDialog(context),
+            ),
+            Divider(color: Colors.white.withOpacity(0.1), height: 1),
+            ListTile(
+              leading: Icon(Icons.delete_forever, color: Colors.red),
+              title: Text('Elimina account', style: TextStyle(color: Colors.red)),
+              subtitle: Text('Azione irreversibile', style: TextStyle(color: Colors.red.withOpacity(0.7), fontSize: 12)),
+              trailing: Icon(Icons.chevron_right, color: Colors.red, size: 18),
+              onTap: () => _showDeleteAccountDialog(context),
+            ),
+          ],
         ],
       ),
     );
@@ -709,6 +737,82 @@ class ProfileScreen extends StatelessWidget {
           side: BorderSide(color: Colors.red.withOpacity(0.5)),
         ),
       ),
+    );
+  }
+
+  // ============ GDPR METHODS ============
+
+  void _showExportDataDialog(BuildContext context) async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final token = authProvider.token;
+
+    if (token == null) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        title: Row(
+          children: [
+            Icon(Icons.download, color: AppColors.secondary),
+            SizedBox(width: 12),
+            Text('Esporta dati', style: TextStyle(color: Colors.white)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: AppColors.secondary),
+            SizedBox(height: 16),
+            Text('Download in corso...', style: TextStyle(color: AppColors.textSecondary)),
+          ],
+        ),
+      ),
+    );
+
+    try {
+      final apiService = ApiService();
+      final data = await apiService.exportUserData(token);
+      
+      // Convert to pretty JSON
+      final jsonString = JsonEncoder.withIndent('  ').convert(data);
+      final fileName = 'flow_timer_data_${DateTime.now().millisecondsSinceEpoch}.json';
+
+        Navigator.pop(context); // Close loading
+
+      // Share file
+      await Share.share(
+        jsonString,
+        subject: 'I miei dati FLOW Timer',
+      );
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ Dati esportati con successo'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      Navigator.pop(context); // Close loading
+      
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('❌ Errore: ${e.toString()}'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const DeleteAccountDialog(),
     );
   }
 }
