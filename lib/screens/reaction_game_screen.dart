@@ -278,7 +278,7 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
               color: AppColors.accent.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.emoji_events,
               size: 80,
               color: AppColors.accent,

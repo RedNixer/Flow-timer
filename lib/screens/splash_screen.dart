@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
               padding: const EdgeInsets.all(30),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [AppColors.primaryStart, AppColors.primaryEnd],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
