@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once __DIR__ . '/../config.php';
-require_once __DIR__ . '/../includes/jwt.php';
+require_once __DIR__ . '/../../includes/jwt.php';
 
 // Accept DELETE or POST (for compatibility with some clients)
 if ($_SERVER['REQUEST_METHOD'] !== 'DELETE' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
