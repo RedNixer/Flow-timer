@@ -273,14 +273,25 @@ class ApiService {
 
   // ============ ACCOUNT MANAGEMENT (GDPR) ============
 
-  /// Delete user account permanently (GDPR compliance)
-  Future<Map<String, dynamic>> deleteAccount(String token) async {
+  /// Request OTP for account deletion
+  Future<Map<String, dynamic>> requestDeleteOtp(String token) async {
+    final response = await _makeRequest(
+      method: 'POST',
+      endpoint: '/account/request-delete-otp.php',
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    return _parseResponse(response);
+  }
+
+  /// Delete user account permanently with OTP verification (GDPR compliance)
+  Future<Map<String, dynamic>> deleteAccount(String token, String otp) async {
     final response = await _makeRequest(
       method: 'DELETE',
       endpoint: '/account/delete.php',
       headers: {
         'Authorization': 'Bearer $token',
       },
+      body: jsonEncode({'otp': otp}),
     );
     return _parseResponse(response);
   }

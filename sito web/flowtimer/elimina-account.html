@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimina Account - FLOW Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0D0D0D 0%, #1A1A2E 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 30px;
+            background: rgba(26, 26, 46, 0.9);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #FF6B35, #FF4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            color: #B0B0B0;
+            margin-top: 5px;
+        }
+
+        h2 {
+            color: #FF6B35;
+            margin: 30px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        p,
+        li {
+            color: #E0E0E0;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .steps {
+            background: rgba(255, 107, 53, 0.1);
+            border-left: 4px solid #FF6B35;
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin: 20px 0;
+        }
+
+        .steps ol {
+            padding-left: 20px;
+        }
+
+        .steps li {
+            margin-bottom: 12px;
+        }
+
+        .warning {
+            background: rgba(255, 68, 68, 0.15);
+            border: 1px solid #FF4444;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .warning strong {
+            color: #FF4444;
+        }
+
+        .otp-info {
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid #00D9FF;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .otp-info strong {
+            color: #00D9FF;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table th {
+            background: rgba(255, 107, 53, 0.2);
+            color: #FF6B35;
+        }
+
+        .data-table td {
+            color: #E0E0E0;
+        }
+
+        .contact {
+            background: rgba(0, 255, 135, 0.1);
+            border: 1px solid #00FF87;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .contact a {
+            color: #00FF87;
+            text-decoration: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>🔥 FLOW Timer</h1>
+            <p>App Timer per Point Fighting</p>
+        </div>
+
+        <h2>Eliminazione Account</h2>
+        <p>Questa pagina descrive come richiedere l'eliminazione del tuo account FLOW Timer e quali dati vengono
+            eliminati.</p>
+
+        <h2>📋 Come Eliminare il Tuo Account</h2>
+        <div class="steps">
+            <ol>
+                <li>Apri l'app <strong>FLOW Timer</strong> sul tuo dispositivo</li>
+                <li>Vai alla schermata <strong>Profilo</strong> (icona utente in basso)</li>
+                <li>Scorri verso il basso fino alla sezione <strong>"Gestione Account"</strong></li>
+                <li>Tocca <strong>"Elimina account"</strong></li>
+                <li>Riceverai un <strong>codice OTP via email</strong> - controlla la tua casella di posta</li>
+                <li>Inserisci il <strong>codice a 6 cifre</strong> nell'app</li>
+                <li>Leggi gli avvisi e digita <strong>"ELIMINA"</strong> per confermare</li>
+                <li>Attendi il countdown di 10 secondi</li>
+                <li>Tocca <strong>"Elimina definitivamente"</strong></li>
+            </ol>
+        </div>
+
+        <div class="otp-info">
+            <strong>📧 Verifica OTP:</strong> Per la tua sicurezza, prima di eliminare l'account ti invieremo un codice
+            di verifica a 6 cifre via email. Il codice scade dopo 15 minuti.
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Attenzione:</strong> L'eliminazione dell'account è irreversibile. Tutti i tuoi dati saranno
+            eliminati permanentemente e non potranno essere recuperati.
+        </div>
+
+        <h2>📊 Dati Eliminati</h2>
+        <table class="data-table">
+            <tr>
+                <th>Tipo di Dato</th>
+                <th>Azione</th>
+                <th>Tempistica</th>
+            </tr>
+            <tr>
+                <td>Email e credenziali</td>
+                <td>Eliminati permanentemente</td>
+                <td>Immediata</td>
+            </tr>
+            <tr>
+                <td>Profilo utente</td>
+                <td>Eliminato permanentemente</td>
+                <td>Immediata</td>
+            </tr>
+            <tr>
+                <td>Statistiche allenamento</td>
+                <td>Eliminate permanentemente</td>
+                <td>Immediata</td>
+            </tr>
+            <tr>
+                <td>Workout personalizzati</td>
+                <td>Eliminati permanentemente</td>
+                <td>Immediata</td>
+            </tr>
+            <tr>
+                <td>Dati team/squadra</td>
+                <td>Eliminati permanentemente</td>
+                <td>Immediata</td>
+            </tr>
+            <tr>
+                <td>Acquisti Premium</td>
+                <td>Record eliminato*</td>
+                <td>Immediata</td>
+            </tr>
+        </table>
+        <p style="font-size: 0.9em; color: #888;">* Gli acquisti effettuati tramite Google Play o App Store sono gestiti
+            dalle rispettive piattaforme.</p>
+
+        <h2>🕐 Periodo di Conservazione</h2>
+        <p>Tutti i dati associati al tuo account vengono eliminati <strong>immediatamente</strong> al momento della
+            conferma. Non conserviamo backup dei dati utente dopo l'eliminazione.</p>
+
+        <div class="contact">
+            <h2 style="margin-top: 0;">📧 Assistenza</h2>
+            <p>Se non riesci ad accedere all'app o hai bisogno di assistenza per eliminare il tuo account, contattaci:
+            </p>
+            <p><strong>Email:</strong> <a href="mailto:support@timerinfo.it">support@timerinfo.it</a></p>
+            <p>Risponderemo entro 48 ore lavorative.</p>
+        </div>
+
+        <div class="footer">
+            <p>FLOW Timer © 2024 - Tutti i diritti riservati</p>
+            <p>Sviluppato da RedNixer</p>
+        </div>
+    </div>
+</body>
+
+</html>
