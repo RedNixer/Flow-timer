@@ -5,6 +5,102 @@ import '../utils/app_localizations.dart';
 enum FontSizeOption { small, normal, large }
 enum AppLanguage { italian, english }
 
+/// Definizione di un tema app
+class AppThemeConfig {
+  final String id;
+  final String name;
+  final String emoji;
+  final Color primaryStart;
+  final Color primaryEnd;
+  final Color secondary;
+  final Color accent;
+  final bool isPremium;
+
+  const AppThemeConfig({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    required this.primaryStart,
+    required this.primaryEnd,
+    required this.secondary,
+    required this.accent,
+    this.isPremium = false,
+  });
+
+  LinearGradient get primaryGradient => LinearGradient(
+    colors: [primaryStart, primaryEnd],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+}
+
+/// Lista dei temi disponibili
+class AppThemes {
+  static const List<AppThemeConfig> all = [
+    // FREE Theme
+    AppThemeConfig(
+      id: 'inferno',
+      name: 'Inferno',
+      emoji: '🔥',
+      primaryStart: Color(0xFFFF6B35),
+      primaryEnd: Color(0xFFFF4444),
+      secondary: Color(0xFF00D9FF),
+      accent: Color(0xFF00FF87),
+      isPremium: false,
+    ),
+    // PREMIUM Themes
+    AppThemeConfig(
+      id: 'ocean',
+      name: 'Ocean Blue',
+      emoji: '🌊',
+      primaryStart: Color(0xFF0095FF),
+      primaryEnd: Color(0xFF00D4FF),
+      secondary: Color(0xFFFF6B35),
+      accent: Color(0xFF00FF87),
+      isPremium: true,
+    ),
+    AppThemeConfig(
+      id: 'forest',
+      name: 'Forest',
+      emoji: '🌿',
+      primaryStart: Color(0xFF00C853),
+      primaryEnd: Color(0xFF00E5A0),
+      secondary: Color(0xFFFFD600),
+      accent: Color(0xFF00D9FF),
+      isPremium: true,
+    ),
+    AppThemeConfig(
+      id: 'midnight',
+      name: 'Midnight',
+      emoji: '💜',
+      primaryStart: Color(0xFF9C27B0),
+      primaryEnd: Color(0xFFE040FB),
+      secondary: Color(0xFF00D9FF),
+      accent: Color(0xFFFF4081),
+      isPremium: true,
+    ),
+    AppThemeConfig(
+      id: 'monochrome',
+      name: 'Pure Dark',
+      emoji: '⚫',
+      primaryStart: Color(0xFFFFFFFF),
+      primaryEnd: Color(0xFFCCCCCC),
+      secondary: Color(0xFF888888),
+      accent: Color(0xFFFFFFFF),
+      isPremium: true,
+    ),
+  ];
+
+  static AppThemeConfig getById(String id) {
+    return all.firstWhere((t) => t.id == id, orElse: () => all[0]);
+  }
+
+  static AppThemeConfig getByIndex(int index) {
+    if (index >= 0 && index < all.length) return all[index];
+    return all[0];
+  }
+}
+
 class SettingsProvider with ChangeNotifier {
   static final SettingsProvider _instance = SettingsProvider._internal();
   factory SettingsProvider() => _instance;
@@ -20,6 +116,12 @@ class SettingsProvider with ChangeNotifier {
   int get selectedTheme => _selectedTheme;
   bool get keepScreenOn => _keepScreenOn;
   AppLanguage get language => _language;
+
+  // Current theme config
+  AppThemeConfig get currentTheme => AppThemes.getByIndex(_selectedTheme);
+
+  // All themes
+  List<AppThemeConfig> get allThemes => AppThemes.all;
 
   // Language name for display
   String get languageName {
@@ -55,21 +157,8 @@ class SettingsProvider with ChangeNotifier {
     }
   }
 
-  // Theme colors
-  Color get primaryColor {
-    switch (_selectedTheme) {
-      case 0:
-        return Colors.orange;
-      case 1:
-        return Colors.blue;
-      case 2:
-        return Colors.green;
-      case 3:
-        return Colors.red;
-      default:
-        return Colors.orange;
-    }
-  }
+  // Theme colors - backwards compatibility
+  Color get primaryColor => currentTheme.primaryStart;
 
   Future<void> init() async {
     await loadSettings();

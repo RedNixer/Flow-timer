@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../providers/settings_provider.dart';
 
 class AppColors {
-  // Primary gradient colors - Vibrant Orange/Red
-  static const Color primaryStart = Color(0xFFFF6B35);
-  static const Color primaryEnd = Color(0xFFFF4444);
+  // Dinamically get colors from current theme
+  static SettingsProvider get _settings => SettingsProvider();
+
+  // Primary gradient colors - from current theme
+  static Color get primaryStart => _settings.currentTheme.primaryStart;
+  static Color get primaryEnd => _settings.currentTheme.primaryEnd;
   
-  // Secondary - Electric Blue
-  static const Color secondary = Color(0xFF00D9FF);
+  // Secondary - from current theme
+  static Color get secondary => _settings.currentTheme.secondary;
   
-  // Accent - Neon Green for success states
-  static const Color accent = Color(0xFF00FF87);
+  // Accent - from current theme
+  static Color get accent => _settings.currentTheme.accent;
   
-  // Background
+  // Background - static (always dark)
   static const Color backgroundDark = Color(0xFF0D0D0D);
   static const Color backgroundCard = Color(0xFF1A1A2E);
   static const Color backgroundCardLight = Color(0xFF16213E);
@@ -24,8 +28,8 @@ class AppColors {
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFB0B0B0);
   
-  // Gradients
-  static const LinearGradient primaryGradient = LinearGradient(
+  // Gradients - dynamic
+  static LinearGradient get primaryGradient => LinearGradient(
     colors: [primaryStart, primaryEnd],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -37,8 +41,8 @@ class AppColors {
     end: Alignment.bottomRight,
   );
   
-  static const LinearGradient accentGradient = LinearGradient(
-    colors: [Color(0xFF00FF87), Color(0xFF00D9FF)],
+  static LinearGradient get accentGradient => LinearGradient(
+    colors: [accent, secondary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -153,12 +157,12 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(
+            return IconThemeData(
               color: AppColors.primaryStart,
               size: 28,
             );
           }
-          return const IconThemeData(
+          return IconThemeData(
             color: AppColors.textSecondary,
             size: 24,
           );

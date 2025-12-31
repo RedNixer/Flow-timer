@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:provider/provider.dart';
 import '../services/audio_service.dart';
 import '../providers/settings_provider.dart';
+import '../providers/auth_provider.dart';
 import '../utils/theme.dart';
 import '../utils/app_localizations.dart';
 
@@ -33,12 +35,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final List<String> _soundNames = ['Default', 'Bell', 'Whistle'];
   final List<String> _vibrationNames = ['Off', 'Light', 'Medium', 'Strong'];
   final List<String> _fontSizeNames = ['Piccolo', 'Normale', 'Grande'];
-  final List<Map<String, dynamic>> _themes = [
-    {'name': 'Arancione', 'color': Colors.orange},
-    {'name': 'Blu', 'color': Colors.blue},
-    {'name': 'Verde', 'color': Colors.green},
-    {'name': 'Rosso', 'color': Colors.red},
-  ];
   final List<Map<String, dynamic>> _languages = [
     {'code': AppLanguage.italian, 'name': 'Italiano', 'flag': '🇮🇹'},
     {'code': AppLanguage.english, 'name': 'English', 'flag': '🇬🇧'},
@@ -64,6 +60,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _testVibration() {
     _audioService.testVibration(VibrationIntensity.values[_vibrationIntensity]);
+  }
+
+  void _showPremiumThemeDialog(BuildContext context, AppThemeConfig theme) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: theme.primaryGradient,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.lock, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              '${theme.emoji} ${theme.name}',
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Questo tema è disponibile solo per utenti Premium!',
+              style: TextStyle(color: AppColors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: theme.primaryGradient,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.star, color: Colors.white),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Passa a Premium',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Chiudi', style: TextStyle(color: AppColors.textSecondary)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -219,32 +282,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 // Theme Color
                 _SettingTile(
                   icon: Icons.color_lens,
-                  iconColor: _themes[_selectedTheme]['color'],
+                  iconColor: _settingsProvider.currentTheme.primaryStart,
                   title: tr.themeColors,
-                  subtitle: _themes[_selectedTheme]['name'],
+                  subtitle: '${_settingsProvider.currentTheme.emoji} ${_settingsProvider.currentTheme.name}',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: List.generate(_themes.length, (index) {
+                    children: List.generate(_settingsProvider.allThemes.length, (index) {
+                      final theme = _settingsProvider.allThemes[index];
                       final isSelected = _selectedTheme == index;
+                      final isPremium = theme.isPremium;
+                      final userIsPremium = Provider.of<AuthProvider>(context, listen: false).isPremium;
+                      final isLocked = isPremium && !userIsPremium;
+                      
                       return GestureDetector(
                         onTap: () {
-                          _settingsProvider.setTheme(index);
-                          setState(() {});
+                          if (isLocked) {
+                            // Show premium dialog
+                            _showPremiumThemeDialog(context, theme);
+                          } else {
+                            _settingsProvider.setTheme(index);
+                            setState(() {});
+                          }
                         },
                         child: Container(
-                          width: 28,
-                          height: 28,
+                          width: 32,
+                          height: 32,
                           margin: const EdgeInsets.only(left: 6),
                           decoration: BoxDecoration(
-                            color: _themes[index]['color'],
+                            gradient: LinearGradient(
+                              colors: [theme.primaryStart, theme.primaryEnd],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                             shape: BoxShape.circle,
                             border: isSelected
                                 ? Border.all(color: Colors.white, width: 2)
                                 : null,
                           ),
-                          child: isSelected
-                              ? const Icon(Icons.check, color: Colors.white, size: 16)
-                              : null,
+                          child: isLocked
+                              ? const Icon(Icons.lock, color: Colors.white, size: 14)
+                              : isSelected
+                                  ? const Icon(Icons.check, color: Colors.white, size: 16)
+                                  : null,
                         ),
                       );
                     }),
