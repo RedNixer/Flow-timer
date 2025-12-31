@@ -37,7 +37,12 @@ $token = $matches[1];
 try {
     // Verify JWT token
     $decoded = JWT::decode($token, JWT_SECRET);
-    $userId = $decoded->user_id;
+    if (!$decoded) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Token non valido']);
+        exit();
+    }
+    $userId = $decoded['user_id'];
 
     // Get user email
     $stmt = $pdo->prepare("SELECT email, username FROM users WHERE id = ?");

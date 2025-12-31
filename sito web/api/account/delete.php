@@ -48,7 +48,12 @@ if (empty($otp) || strlen($otp) !== 6) {
 try {
     // Verify JWT token
     $decoded = JWT::decode($token, JWT_SECRET);
-    $userId = $decoded->user_id;
+    if (!$decoded) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Token non valido']);
+        exit();
+    }
+    $userId = $decoded['user_id'];
 
     // Verify OTP
     $stmt = $pdo->prepare("SELECT * FROM delete_otp WHERE user_id = ? AND otp_code = ? AND used = 0 AND expires_at > NOW()");
