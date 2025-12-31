@@ -51,6 +51,7 @@ key.properties
 
 # Environment files (SENSITIVE - contains DB credentials)
 **/.env
+**/env.config.php
 **/local.properties
 
 # Build outputs

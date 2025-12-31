@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Secure storage service for sensitive data like tokens
 /// Uses encrypted storage on both Android and iOS
@@ -106,23 +107,27 @@ class SecureStorageService {
     }
   }
 
-  // Onboarding key
-  static const String _onboardingKey = 'onboarding_completed';
+  // Onboarding key (using SharedPreferences for better iOS compatibility)
+  static const String _onboardingPrefsKey = 'onboarding_completed';
 
-  /// Save onboarding completed flag
+  /// Save onboarding completed flag (uses SharedPreferences for reliability on iOS)
   static Future<void> saveOnboardingCompleted() async {
     try {
-      await _storage.write(key: _onboardingKey, value: 'true');
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_onboardingPrefsKey, true);
+      debugPrint('Onboarding flag saved successfully');
     } catch (e) {
       debugPrint('Error saving onboarding flag: $e');
     }
   }
 
-  /// Check if onboarding is completed
+  /// Check if onboarding is completed (uses SharedPreferences for reliability on iOS)
   static Future<bool> isOnboardingCompleted() async {
     try {
-      final value = await _storage.read(key: _onboardingKey);
-      return value == 'true';
+      final prefs = await SharedPreferences.getInstance();
+      final completed = prefs.getBool(_onboardingPrefsKey) ?? false;
+      debugPrint('Onboarding completed check: $completed');
+      return completed;
     } catch (e) {
       debugPrint('Error checking onboarding: $e');
       return false;
@@ -132,7 +137,10 @@ class SecureStorageService {
   /// Reset onboarding flag (for testing)
   static Future<void> resetOnboarding() async {
     try {
-      await _storage.delete(key: _onboardingKey);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_onboardingPrefsKey);
+      // Also try to remove from secure storage (legacy)
+      await _storage.delete(key: 'onboarding_completed');
     } catch (e) {
       debugPrint('Error resetting onboarding: $e');
     }

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/workout_provider.dart';
+import '../../services/api_service.dart';
 import '../../utils/theme.dart';
 import '../home_screen.dart';
 import '../forgot_password_screen.dart';
+import '../team_welcome_screen.dart';
 import 'register_screen.dart';
 
 /// Wrapper to enter app as guest (without login)
@@ -40,6 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final workoutProvider = Provider.of<WorkoutProvider>(context, listen: false);
 
     print('🔐 Tentativo login per: ${_emailController.text.trim()}');
     
@@ -49,6 +53,41 @@ class _LoginScreenState extends State<LoginScreen> {
         _passwordController.text,
       );
       print('✅ Login riuscito!');
+      
+      // Check for team membership after login
+      if (mounted && authProvider.user != null) {
+        try {
+          final teamData = await ApiService().checkTeamInvite(authProvider.user!.email);
+          
+          if (teamData['has_team'] == true && teamData['team_id'] != null) {
+            final teamId = teamData['team_id'] as int;
+            final teamName = teamData['team_name'] as String?;
+            final teamCity = teamData['team_city'] as String?;
+            
+            // Save team to WorkoutProvider
+            await workoutProvider.setTeamId(teamId, teamName: teamName);
+            
+            print('🏆 Utente appartiene al team: $teamName');
+            
+            // Navigate to TeamWelcomeScreen if first time seeing this team
+            if (mounted) {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => TeamWelcomeScreen(
+                    teamName: teamName ?? 'Team',
+                    teamCity: teamCity,
+                    teamId: teamId,
+                  ),
+                ),
+              );
+              return; // Don't navigate to HomeScreen
+            }
+          }
+        } catch (e) {
+          print('⚠️ Errore check team: $e');
+          // Continue anyway, team check is not critical
+        }
+      }
       
       // Navigate to HomeScreen after successful login
       if (mounted) {
