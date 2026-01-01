@@ -109,6 +109,16 @@ class ApiService {
 
   // ============ AUTH ============
 
+  /// Refresh access token using refresh token
+  Future<Map<String, dynamic>> refreshAccessToken(String refreshToken) async {
+    final response = await _makeRequest(
+      method: 'POST',
+      endpoint: '/auth/refresh.php',
+      body: jsonEncode({'refresh_token': refreshToken}),
+    );
+    return _parseResponse(response);
+  }
+
   Future<Map<String, dynamic>> register(String email, String password, String username) async {
     final response = await _makeRequest(
       method: 'POST',

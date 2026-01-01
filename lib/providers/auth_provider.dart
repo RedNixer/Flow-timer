@@ -183,8 +183,11 @@ class AuthProvider with ChangeNotifier {
       _user = await _apiService.getMe(_token!);
       notifyListeners();
     } on AuthException {
-      // Token is invalid
-      await logout();
+      // Token is invalid, try to refresh
+      final refreshed = await attemptTokenRefresh();
+      if (!refreshed) {
+        await logout();
+      }
     } on NetworkException {
       // Offline, keep cached user
       debugPrint('Offline, using cached user data');
@@ -192,4 +195,62 @@ class AuthProvider with ChangeNotifier {
       debugPrint('Error refreshing user: $e');
     }
   }
+
+  /// Attempt to refresh access token using stored refresh token
+  /// Returns true if refresh successful, false otherwise
+  Future<bool> attemptTokenRefresh() async {
+    try {
+      final refreshToken = await SecureStorageService.getRefreshToken();
+      if (refreshToken == null) {
+        debugPrint('No refresh token available');
+        return false;
+      }
+
+      debugPrint('Attempting token refresh...');
+      final response = await _apiService.refreshAccessToken(refreshToken);
+      
+      _token = response['token'];
+      await SecureStorageService.saveAuthToken(_token!);
+      
+      // Update user data if provided
+      if (response['user'] != null) {
+        _user = User.fromJson(response['user']);
+      }
+      
+      debugPrint('Token refresh successful');
+      _notifyTokenListeners();
+      notifyListeners();
+      return true;
+    } on AuthException {
+      debugPrint('Refresh token expired or invalid');
+      return false;
+    } on NetworkException {
+      debugPrint('Network error during token refresh');
+      return false;
+    } catch (e) {
+      debugPrint('Error during token refresh: $e');
+      return false;
+    }
+  }
+
+  /// Check if current token is valid, attempt refresh if not
+  Future<String?> getValidToken() async {
+    if (_token == null) return null;
+    
+    try {
+      // Try a quick API call to verify token
+      await _apiService.getMe(_token!);
+      return _token;
+    } on AuthException {
+      // Token expired, try refresh
+      if (await attemptTokenRefresh()) {
+        return _token;
+      }
+      return null;
+    } catch (e) {
+      // Other error, return current token anyway
+      return _token;
+    }
+  }
 }
+
