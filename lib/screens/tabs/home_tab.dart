@@ -34,19 +34,19 @@ class HomeTab extends StatelessWidget {
             Text(
               tr.readyToTrain,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
             ),
             const SizedBox(height: 8),
             Text(
               tr.yourJourneyStarts,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
             ),
             const SizedBox(height: 30),
-            
+
             // Stats Row
             Row(
               children: [
@@ -78,7 +78,7 @@ class HomeTab extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 60),
-            
+
             // Quick Start Button
             Center(
               child: Column(
@@ -88,9 +88,11 @@ class HomeTab extends StatelessWidget {
                       // Navigate to Timer Configuration Screen
                       Navigator.of(context).push(
                         PageRouteBuilder(
-                          pageBuilder: (context, animation, secondaryAnimation) =>
-                              const TimerConfigScreen(),
-                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                          pageBuilder:
+                              (context, animation, secondaryAnimation) =>
+                                  const TimerConfigScreen(),
+                          transitionsBuilder:
+                              (context, animation, secondaryAnimation, child) {
                             return FadeTransition(
                               opacity: animation,
                               child: SlideTransition(
@@ -119,11 +121,12 @@ class HomeTab extends StatelessWidget {
                         ),
                         Text(
                           tr.startBtn,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 2,
+                                  ),
                         ),
                       ],
                     ),
@@ -132,14 +135,14 @@ class HomeTab extends StatelessWidget {
                   Text(
                     tr.tapToStart,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                          color: AppColors.textSecondary,
+                        ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 60),
-            
+
             // Quick Actions
             Text(
               tr.quickActions,
@@ -165,16 +168,31 @@ class HomeTab extends StatelessWidget {
                     icon: Icons.timer,
                     label: 'Tabata',
                     color: Colors.orange,
-                    onTap: () => _startWorkoutByType(context, WorkoutType.tabata),
+                    onTap: () =>
+                        _startWorkoutByType(context, WorkoutType.tabata),
                   ),
                 ),
-                const SizedBox(width: 12),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
                 Expanded(
                   child: _QuickActionCard(
                     icon: Icons.directions_run,
                     label: 'Cardio',
                     color: const Color(0xFF00D9FF),
-                    onTap: () => _startWorkoutByType(context, WorkoutType.cardio),
+                    onTap: () =>
+                        _startWorkoutByType(context, WorkoutType.cardio),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickActionCard(
+                    icon: Icons.flash_on,
+                    label: tr.reaction,
+                    color: Colors.purple,
+                    onTap: () => _startReactionGame(context),
                   ),
                 ),
               ],
@@ -190,7 +208,7 @@ class HomeTab extends StatelessWidget {
     final authProvider = Provider.of<AuthProvider>(context);
     final isPremium = authProvider.isPremium;
     final customCount = workoutProvider.customWorkouts.length;
-    
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -236,7 +254,7 @@ class HomeTab extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    isPremium 
+                    isPremium
                         ? '$customCount ${tr.circuitsSaved}'
                         : '$customCount/3 ${tr.circuitsSaved}',
                     style: TextStyle(
@@ -256,7 +274,7 @@ class HomeTab extends StatelessWidget {
 
   void _startWorkoutByType(BuildContext context, WorkoutType type) {
     final workout = Workout.defaultWorkouts.firstWhere((w) => w.type == type);
-    
+
     if (workout.isInteractive) {
       // Navigate to Reaction Game
       Navigator.of(context).pushNamed('/reaction', arguments: workout);
@@ -264,11 +282,20 @@ class HomeTab extends StatelessWidget {
       // Configure timer and navigate
       final timerProvider = Provider.of<TimerProvider>(context, listen: false);
       timerProvider.configureFromWorkout(workout);
-      
+
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => TimerScreen(workout: workout)),
       );
     }
+  }
+
+  void _startReactionGame(BuildContext context) {
+    // Find the reaction test workout
+    final workout = Workout.defaultWorkouts.firstWhere(
+      (w) => w.id == 'reaction_test',
+      orElse: () => Workout.defaultWorkouts.first,
+    );
+    Navigator.of(context).pushNamed('/reaction', arguments: workout);
   }
 }
 
@@ -308,27 +335,31 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: iconColor, size: 32)
               .animate(
-                onPlay: (controller) => icon == Icons.local_fire_department 
-                    ? controller.repeat(reverse: true) 
+                onPlay: (controller) => icon == Icons.local_fire_department
+                    ? controller.repeat(reverse: true)
                     : null,
               )
               .scale(
-                duration: 1500.ms, 
-                begin: const Offset(1, 1), 
-                end: icon == Icons.local_fire_department ? const Offset(1.2, 1.2) : const Offset(1, 1)
-              ),
+                  duration: 1500.ms,
+                  begin: const Offset(1, 1),
+                  end: icon == Icons.local_fire_department
+                      ? const Offset(1.2, 1.2)
+                      : const Offset(1, 1)),
           const SizedBox(height: 12),
           Text(
             value,
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ).animate().fadeIn(duration: 800.ms).slideY(begin: 0.5, end: 0, curve: Curves.easeOutQuad),
+                  fontWeight: FontWeight.bold,
+                ),
+          )
+              .animate()
+              .fadeIn(duration: 800.ms)
+              .slideY(begin: 0.5, end: 0, curve: Curves.easeOutQuad),
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+                  color: AppColors.textSecondary,
+                ),
           ).animate().fadeIn(delay: 200.ms, duration: 800.ms),
         ],
       ),
@@ -370,9 +401,9 @@ class _QuickActionCard extends StatelessWidget {
             Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
-              ),
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ],
         ),

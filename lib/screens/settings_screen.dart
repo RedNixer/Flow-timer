@@ -17,16 +17,16 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final AudioService _audioService = AudioService();
   final SettingsProvider _settingsProvider = SettingsProvider();
-  
+
   // Audio Settings
   late double _volume;
   late bool _audioEnabled;
   late bool _voiceCountdown;
   late int _selectedSound;
-  
+
   // Feedback Settings
   late int _vibrationIntensity;
-  
+
   // Appearance - now from SettingsProvider
   int get _selectedTheme => _settingsProvider.selectedTheme;
   bool get _keepScreenOn => _settingsProvider.keepScreenOn;
@@ -52,7 +52,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _selectedSound = _audioService.soundType.index;
     _voiceCountdown = _audioService.voiceCountdown;
     _vibrationIntensity = _audioService.vibrationIntensity.index;
-    
+
     if (_keepScreenOn) {
       WakelockPlus.enable();
     }
@@ -122,7 +122,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Chiudi', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Chiudi',
+                style: TextStyle(color: AppColors.textSecondary)),
           ),
         ],
       ),
@@ -141,20 +142,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Back button
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundCard,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: AppColors.textPrimary,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
                 // Header
                 const SizedBox(height: 20),
                 Text(
                   tr.settings,
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   tr.customizeExperience,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                        color: AppColors.textSecondary,
+                      ),
                 ),
                 const SizedBox(height: 32),
 
@@ -165,7 +187,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: AppColors.primaryStart,
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Audio Toggle
                 _SettingTile(
                   icon: Icons.music_note,
@@ -182,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     thumbColor: const WidgetStatePropertyAll(Colors.white),
                   ),
                 ),
-                
+
                 // Volume Slider
                 if (_audioEnabled)
                   _SettingTile(
@@ -195,7 +217,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: SliderTheme(
                         data: SliderThemeData(
                           activeTrackColor: AppColors.primaryStart,
-                          inactiveTrackColor: AppColors.primaryStart.withValues(alpha: 0.2),
+                          inactiveTrackColor:
+                              AppColors.primaryStart.withValues(alpha: 0.2),
                           thumbColor: AppColors.primaryStart,
                           trackHeight: 4,
                         ),
@@ -213,7 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ),
-                
+
                 // Sound Selection
                 if (_audioEnabled)
                   _SettingTile(
@@ -232,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       },
                     ),
                   ),
-                
+
                 // Voice Countdown
                 if (_audioEnabled)
                   _SettingTile(
@@ -250,7 +273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       thumbColor: const WidgetStatePropertyAll(Colors.white),
                     ),
                   ),
-                
+
                 // Vibration
                 _SettingTile(
                   icon: Icons.vibration,
@@ -263,7 +286,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: AppColors.accent,
                     onChanged: (index) {
                       setState(() => _vibrationIntensity = index);
-                      _audioService.setVibrationIntensity(VibrationIntensity.values[index]);
+                      _audioService.setVibrationIntensity(
+                          VibrationIntensity.values[index]);
                       _testVibration();
                     },
                   ),
@@ -278,22 +302,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: Colors.purple,
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Theme Color
                 _SettingTile(
                   icon: Icons.color_lens,
                   iconColor: _settingsProvider.currentTheme.primaryStart,
                   title: tr.themeColors,
-                  subtitle: '${_settingsProvider.currentTheme.emoji} ${_settingsProvider.currentTheme.name}',
+                  subtitle:
+                      '${_settingsProvider.currentTheme.emoji} ${_settingsProvider.currentTheme.name}',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: List.generate(_settingsProvider.allThemes.length, (index) {
+                    children: List.generate(_settingsProvider.allThemes.length,
+                        (index) {
                       final theme = _settingsProvider.allThemes[index];
                       final isSelected = _selectedTheme == index;
                       final isPremium = theme.isPremium;
-                      final userIsPremium = Provider.of<AuthProvider>(context, listen: false).isPremium;
+                      final userIsPremium =
+                          Provider.of<AuthProvider>(context, listen: false)
+                              .isPremium;
                       final isLocked = isPremium && !userIsPremium;
-                      
+
                       return GestureDetector(
                         onTap: () {
                           if (isLocked) {
@@ -320,16 +348,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 : null,
                           ),
                           child: isLocked
-                              ? const Icon(Icons.lock, color: Colors.white, size: 14)
+                              ? const Icon(Icons.lock,
+                                  color: Colors.white, size: 14)
                               : isSelected
-                                  ? const Icon(Icons.check, color: Colors.white, size: 16)
+                                  ? const Icon(Icons.check,
+                                      color: Colors.white, size: 16)
                                   : null,
                         ),
                       );
                     }),
                   ),
                 ),
-                
+
                 // Keep Screen On
                 _SettingTile(
                   icon: Icons.brightness_high,
@@ -351,7 +381,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     thumbColor: const WidgetStatePropertyAll(Colors.white),
                   ),
                 ),
-                
+
                 // Font Size
                 _SettingTile(
                   icon: Icons.text_fields,
@@ -363,7 +393,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     selectedIndex: _fontSize,
                     color: Colors.purple,
                     onChanged: (index) {
-                      _settingsProvider.setFontSize(FontSizeOption.values[index]);
+                      _settingsProvider
+                          .setFontSize(FontSizeOption.values[index]);
                       setState(() {});
                     },
                   ),
@@ -378,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: Colors.teal,
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Language Selector
                 _SettingTile(
                   icon: Icons.translate,
@@ -386,17 +417,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: tr.appLanguage,
                   subtitle: _settingsProvider.languageName,
                   trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.teal.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.teal.withValues(alpha: 0.5)),
+                      border:
+                          Border.all(color: Colors.teal.withValues(alpha: 0.5)),
                     ),
                     child: DropdownButton<AppLanguage>(
                       value: _settingsProvider.language,
                       dropdownColor: AppColors.backgroundCard,
                       underline: const SizedBox(),
-                      icon: const Icon(Icons.arrow_drop_down, color: Colors.teal),
+                      icon:
+                          const Icon(Icons.arrow_drop_down, color: Colors.teal),
                       isDense: true,
                       items: _languages.map((lang) {
                         return DropdownMenuItem<AppLanguage>(
@@ -404,11 +438,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(lang['flag'] as String, style: const TextStyle(fontSize: 18)),
+                              Text(lang['flag'] as String,
+                                  style: const TextStyle(fontSize: 18)),
                               const SizedBox(width: 8),
                               Text(
                                 lang['name'] as String,
-                                style: const TextStyle(color: Colors.white, fontSize: 14),
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 14),
                               ),
                             ],
                           ),
@@ -433,14 +469,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: AppColors.secondary,
                 ),
                 const SizedBox(height: 16),
-                
+
                 _SettingTile(
                   icon: Icons.sports_martial_arts,
                   iconColor: AppColors.secondary,
                   title: tr.appName,
                   subtitle: '${tr.appVersion} 1.0.0',
                 ),
-                
+
                 _SettingTile(
                   icon: Icons.code,
                   iconColor: AppColors.secondary,
@@ -485,8 +521,8 @@ class _SectionHeader extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+                fontWeight: FontWeight.bold,
+              ),
         ),
       ],
     );
@@ -535,14 +571,14 @@ class _SettingTile extends StatelessWidget {
                 Text(
                   title,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
                 Text(
                   subtitle,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: iconColor.withValues(alpha: 0.8),
-                  ),
+                        color: iconColor.withValues(alpha: 0.8),
+                      ),
                 ),
               ],
             ),
@@ -587,7 +623,8 @@ class _SegmentedSelector extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                options[index].substring(0, options[index].length > 3 ? 3 : options[index].length),
+                options[index].substring(
+                    0, options[index].length > 3 ? 3 : options[index].length),
                 style: TextStyle(
                   color: isSelected ? color : AppColors.textSecondary,
                   fontSize: 11,

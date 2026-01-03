@@ -5,6 +5,7 @@ import '../providers/timer_provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/workout_card.dart';
 import '../utils/theme.dart';
+import '../utils/app_localizations.dart';
 import '../models/workout.dart';
 import '../services/ad_service.dart';
 import 'timer_screen.dart';
@@ -25,10 +26,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     final workoutProvider = Provider.of<WorkoutProvider>(context);
     final authProvider = Provider.of<AuthProvider>(context);
     final allWorkouts = workoutProvider.workouts;
-    
+
     // Filter workouts based on selection
-    final workouts = _selectedFilter == null 
-        ? allWorkouts 
+    final workouts = _selectedFilter == null
+        ? allWorkouts
         : allWorkouts.where((w) => w.type == _selectedFilter).toList();
 
     return SingleChildScrollView(
@@ -40,28 +41,28 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           children: [
             // Header
             Text(
-              'Scegli il tuo\nAllenamento',
+              tr.chooseYourWorkout,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                height: 1.2,
-              ),
+                    fontWeight: FontWeight.bold,
+                    height: 1.2,
+                  ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Seleziona un programma per iniziare',
+              tr.selectProgram,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
             ),
             const SizedBox(height: 24),
-            
+
             // Filter Chips (Functional)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   _FilterChip(
-                    label: 'Tutti',
+                    label: tr.allFilter,
                     isSelected: _selectedFilter == null,
                     onTap: () => setState(() => _selectedFilter = null),
                   ),
@@ -70,41 +71,46 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                     label: 'HIIT',
                     color: AppColors.primaryStart,
                     isSelected: _selectedFilter == WorkoutType.hiit,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.hiit),
+                    onTap: () =>
+                        setState(() => _selectedFilter = WorkoutType.hiit),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
                     label: 'Cardio',
                     color: AppColors.secondary,
                     isSelected: _selectedFilter == WorkoutType.cardio,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.cardio),
+                    onTap: () =>
+                        setState(() => _selectedFilter = WorkoutType.cardio),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
-                    label: 'Forza',
+                    label: tr.strengthFilter,
                     color: AppColors.accent,
                     isSelected: _selectedFilter == WorkoutType.strength,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.strength),
+                    onTap: () =>
+                        setState(() => _selectedFilter = WorkoutType.strength),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
                     label: 'Combat',
                     color: AppColors.primaryEnd,
                     isSelected: _selectedFilter == WorkoutType.combat,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.combat),
+                    onTap: () =>
+                        setState(() => _selectedFilter = WorkoutType.combat),
                   ),
                   const SizedBox(width: 8),
                   _FilterChip(
                     label: 'Tabata',
                     color: Colors.orange,
                     isSelected: _selectedFilter == WorkoutType.tabata,
-                    onTap: () => setState(() => _selectedFilter = WorkoutType.tabata),
+                    onTap: () =>
+                        setState(() => _selectedFilter = WorkoutType.tabata),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            
+
             // Workout List
             if (workouts.isEmpty)
               Center(
@@ -119,7 +125,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Nessun allenamento trovato',
+                        tr.noWorkoutFound,
                         style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
@@ -127,7 +133,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 ),
               )
             else
-              ..._buildWorkoutSections(context, workouts, workoutProvider, authProvider),
+              ..._buildWorkoutSections(
+                  context, workouts, workoutProvider, authProvider),
             const SizedBox(height: 20),
           ],
         ),
@@ -142,21 +149,23 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     AuthProvider authProvider,
   ) {
     // Separate team workouts from regular workouts
-    final teamWorkouts = workouts.where((w) => w.id.startsWith('team_')).toList();
-    final regularWorkouts = workouts.where((w) => !w.id.startsWith('team_')).toList();
-    
+    final teamWorkouts =
+        workouts.where((w) => w.id.startsWith('team_')).toList();
+    final regularWorkouts =
+        workouts.where((w) => !w.id.startsWith('team_')).toList();
+
     List<Widget> widgets = [];
-    
+
     // Team workouts section
     if (teamWorkouts.isNotEmpty) {
       widgets.add(_buildSectionHeader(
         context,
         icon: Icons.emoji_events,
-        title: 'Allenamenti Team',
-        subtitle: 'Creati dal tuo coach',
+        title: tr.teamWorkouts,
+        subtitle: tr.createdByCoach,
         color: AppColors.primaryStart,
       ));
-      
+
       for (final workout in teamWorkouts) {
         widgets.add(WorkoutCard(
           workout: workout,
@@ -164,34 +173,37 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           onTap: () => _startWorkout(context, workout),
         ));
       }
-      
+
       // Divider between sections
       if (regularWorkouts.isNotEmpty) {
         widgets.add(const SizedBox(height: 24));
-        widgets.add(Divider(color: AppColors.textSecondary.withOpacity(0.2), thickness: 1));
+        widgets.add(Divider(
+            color: AppColors.textSecondary.withOpacity(0.2), thickness: 1));
         widgets.add(const SizedBox(height: 16));
       }
     }
-    
+
     // Regular workouts section
     if (regularWorkouts.isNotEmpty) {
       widgets.add(_buildSectionHeader(
         context,
         icon: Icons.fitness_center,
-        title: 'Allenamenti Generali',
-        subtitle: 'Programmi standard',
+        title: tr.generalWorkouts,
+        subtitle: tr.standardPrograms,
         color: AppColors.secondary,
       ));
-      
+
       for (final workout in regularWorkouts) {
         widgets.add(WorkoutCard(
           workout: workout,
-          isLocked: !authProvider.isPremium && workout.isPremium && !workoutProvider.isWorkoutUnlocked(workout),
+          isLocked: !authProvider.isPremium &&
+              workout.isPremium &&
+              !workoutProvider.isWorkoutUnlocked(workout),
           onTap: () => _startWorkout(context, workout),
         ));
       }
     }
-    
+
     return widgets;
   }
 
@@ -221,9 +233,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
               ),
               Text(
                 subtitle,
@@ -240,15 +252,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   void _startWorkout(BuildContext context, Workout workout) {
-    final workoutProvider = Provider.of<WorkoutProvider>(context, listen: false);
+    final workoutProvider =
+        Provider.of<WorkoutProvider>(context, listen: false);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    
+
     // Premium users get all workouts unlocked - no ads!
     if (authProvider.isPremium) {
       _showInstructionsDialog(context, workout);
       return;
     }
-    
+
     // Check if workout is premium and locked
     if (workout.isPremium && !workoutProvider.isWorkoutUnlocked(workout)) {
       _showUnlockDialog(context, workout);
@@ -268,14 +281,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           children: [
             Icon(Icons.lock, color: AppColors.primaryStart, size: 28),
             const SizedBox(width: 12),
-            const Text('Allenamento Premium', style: TextStyle(color: Colors.white)),
+            Text(tr.premiumWorkout, style: TextStyle(color: Colors.white)),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Guarda un breve video per sbloccare "${workout.title}" per 24 ore!',
+              '${tr.watchVideoToUnlock} "${workout.title}" ${tr.for24Hours}',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),
             const SizedBox(height: 16),
@@ -287,12 +300,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.play_circle_fill, color: AppColors.primaryStart, size: 32),
+                  Icon(Icons.play_circle_fill,
+                      color: AppColors.primaryStart, size: 32),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Video di ~30 secondi',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      tr.videoAbout30Sec,
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 12),
                     ),
                   ),
                 ],
@@ -303,7 +318,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Annulla', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text(tr.cancel,
+                style: TextStyle(color: AppColors.textSecondary)),
           ),
           ElevatedButton.icon(
             onPressed: () async {
@@ -311,10 +327,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               _watchVideoAndUnlock(context, workout);
             },
             icon: const Icon(Icons.play_arrow, color: Colors.white),
-            label: const Text('Guarda Video', style: TextStyle(color: Colors.white)),
+            label: Text(tr.watchVideo, style: TextStyle(color: Colors.white)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryStart,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
           ),
         ],
@@ -322,13 +339,15 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     );
   }
 
-  Future<void> _watchVideoAndUnlock(BuildContext context, Workout workout) async {
-    final workoutProvider = Provider.of<WorkoutProvider>(context, listen: false);
-    
+  Future<void> _watchVideoAndUnlock(
+      BuildContext context, Workout workout) async {
+    final workoutProvider =
+        Provider.of<WorkoutProvider>(context, listen: false);
+
     // Show loading
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Caricamento video...'),
+      SnackBar(
+        content: Text(tr.loadingVideo),
         duration: Duration(seconds: 1),
       ),
     );
@@ -337,15 +356,15 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       onUserEarnedReward: (ad, reward) async {
         // Unlock the workout for 24 hours
         await workoutProvider.unlockWorkout(workout.id);
-        
+
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('🎉 "${workout.title}" sbloccato per 24 ore!'),
+              content: Text('🎉 "${workout.title}" ${tr.workoutUnlocked}'),
               backgroundColor: Colors.green,
             ),
           );
-          
+
           // Now show the instructions dialog
           _showInstructionsDialog(context, workout);
         }
@@ -357,7 +376,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Video non disponibile. Riprova più tardi.'),
+              content: Text(tr.videoNotAvailable),
               backgroundColor: Colors.red,
             ),
           );
@@ -367,8 +386,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
     if (!success && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Video non pronto. Riprova tra poco.'),
+        SnackBar(
+          content: Text(tr.videoNotReady),
           backgroundColor: Colors.orange,
         ),
       );
@@ -431,10 +450,13 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             children: [
                               Text(
                                 workout.title,
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
                               ),
                               Text(
                                 workout.description,
@@ -449,7 +471,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    
+
                     // Workout Details
                     if (!workout.isInteractive) ...[
                       Container(
@@ -461,19 +483,22 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _buildDetailItem('Round', '${workout.totalRounds}', Icons.repeat),
-                            _buildDetailItem('Lavoro', '${workout.roundDuration}s', Icons.timer),
-                            _buildDetailItem('Riposo', '${workout.restDuration}s', Icons.pause_circle),
+                            _buildDetailItem('Round', '${workout.totalRounds}',
+                                Icons.repeat),
+                            _buildDetailItem('Lavoro',
+                                '${workout.roundDuration}s', Icons.timer),
+                            _buildDetailItem('Riposo',
+                                '${workout.restDuration}s', Icons.pause_circle),
                           ],
                         ),
                       ),
                       const SizedBox(height: 20),
                     ],
-                    
+
                     // Instructions
                     if (workout.instructions != null) ...[
                       Text(
-                        'ISTRUZIONI',
+                        tr.instructions,
                         style: TextStyle(
                           color: _getTypeColor(workout.type),
                           fontSize: 12,
@@ -506,7 +531,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 ),
               ),
             ),
-            
+
             // Start Button
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -530,7 +555,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       Icon(Icons.play_arrow_rounded, color: Colors.white),
                       const SizedBox(width: 8),
                       Text(
-                        'INIZIA ALLENAMENTO',
+                        tr.startWorkoutBtn,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -625,7 +650,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       // Configure timer and open Timer Screen
       final timerProvider = Provider.of<TimerProvider>(context, listen: false);
       timerProvider.configureFromWorkout(workout);
-      
+
       Navigator.of(context).push(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>
@@ -667,7 +692,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chipColor = color ?? AppColors.primaryStart;
-    
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -682,7 +707,8 @@ class _FilterChip extends StatelessWidget {
           color: isSelected ? null : Colors.white.withOpacity(0.05),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? Colors.transparent : Colors.white.withOpacity(0.1),
+            color:
+                isSelected ? Colors.transparent : Colors.white.withOpacity(0.1),
           ),
         ),
         child: Text(

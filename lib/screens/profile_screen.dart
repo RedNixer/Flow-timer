@@ -64,11 +64,13 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                         child: IconButton(
-                          icon: Icon(Icons.settings, color: AppColors.primaryStart),
+                          icon: Icon(Icons.settings,
+                              color: AppColors.primaryStart),
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                              MaterialPageRoute(
+                                  builder: (_) => const SettingsScreen()),
                             );
                           },
                           tooltip: tr.settings,
@@ -138,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUserCard(BuildContext context, bool isGuest, bool isPremium, 
+  Widget _buildUserCard(BuildContext context, bool isGuest, bool isPremium,
       dynamic user, AuthProvider authProvider) {
     return Container(
       padding: const EdgeInsets.all(20),
@@ -151,9 +153,7 @@ class ProfileScreen extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        border: isPremium
-            ? Border.all(color: Colors.amber, width: 2)
-            : null,
+        border: isPremium ? Border.all(color: Colors.amber, width: 2) : null,
       ),
       child: Row(
         children: [
@@ -169,7 +169,9 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                isGuest ? 'G' : (user?.username?.substring(0, 1).toUpperCase() ?? 'U'),
+                isGuest
+                    ? 'G'
+                    : (user?.username?.substring(0, 1).toUpperCase() ?? 'U'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 28,
@@ -185,7 +187,7 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isGuest ? 'Ospite' : (user?.username ?? 'Utente'),
+                  isGuest ? tr.guest : (user?.username ?? 'Utente'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -194,7 +196,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isGuest ? 'Accedi per sincronizzare' : (user?.email ?? ''),
+                  isGuest ? tr.loginToSync : (user?.email ?? ''),
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.7),
                     fontSize: 14,
@@ -202,9 +204,12 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isPremium ? Colors.black.withOpacity(0.3) : AppColors.primaryStart.withOpacity(0.2),
+                    color: isPremium
+                        ? Colors.black.withOpacity(0.3)
+                        : AppColors.primaryStart.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -220,7 +225,8 @@ class ProfileScreen extends StatelessWidget {
                 if (Provider.of<WorkoutProvider>(context).hasTeam) ...[
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.secondary.withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
@@ -279,14 +285,14 @@ class ProfileScreen extends StatelessWidget {
         if (stats.bestReactionTime != null)
           _buildStatCard(
             icon: Icons.flash_on,
-            label: 'Miglior Reazione',
+            label: tr.bestReaction,
             value: '${stats.bestReactionTime} ms',
             color: Colors.purple,
           ),
         if (stats.averageReactionTime != null)
           _buildStatCard(
             icon: Icons.speed,
-            label: 'Media Reazione',
+            label: tr.avgReaction,
             value: '${stats.averageReactionTime!.toStringAsFixed(0)} ms',
             color: Colors.teal,
           ),
@@ -333,7 +339,8 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildWorkoutLimits(BuildContext context, WorkoutProvider workoutProvider, bool isPremium) {
+  Widget _buildWorkoutLimits(
+      BuildContext context, WorkoutProvider workoutProvider, bool isPremium) {
     final customCount = workoutProvider.customWorkouts.length;
     const maxFree = 3;
     final remaining = maxFree - customCount;
@@ -357,7 +364,7 @@ class ProfileScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Circuiti Personalizzati',
+                      tr.customCircuits,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -365,7 +372,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '$customCount / $maxFree utilizzati',
+                      '$customCount / $maxFree ${tr.used}',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 14,
@@ -403,7 +410,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Limite raggiunto! Passa a Premium per circuiti illimitati.',
+                      tr.limitReached,
                       style: TextStyle(color: Colors.red, fontSize: 12),
                     ),
                   ),
@@ -412,7 +419,7 @@ class ProfileScreen extends StatelessWidget {
             )
           else
             Text(
-              'Puoi creare ancora $remaining circuiti',
+              '${tr.canCreateMore} $remaining ${tr.circuits}',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           const SizedBox(height: 12),
@@ -422,14 +429,15 @@ class ProfileScreen extends StatelessWidget {
               onPressed: () {
                 // TODO: Navigate to premium screen
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Premium disponibile prossimamente!')),
+                  const SnackBar(
+                      content: Text('Premium disponibile prossimamente!')),
                 );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber,
                 foregroundColor: Colors.black,
               ),
-              child: const Text('PASSA A PREMIUM'),
+              child: Text(tr.goToPremium),
             ),
           ),
         ],
@@ -439,12 +447,32 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildAchievements(BuildContext context, StatsProvider stats) {
     final achievements = [
-      {'icon': '🏆', 'title': 'Primo Allenamento', 'done': stats.totalWorkouts >= 1},
-      {'icon': '💪', 'title': '10 Allenamenti', 'done': stats.totalWorkouts >= 10},
-      {'icon': '🔥', 'title': '3 Giorni di Streak', 'done': stats.streak >= 3},
-      {'icon': '⚡', 'title': '100 Round', 'done': stats.totalRounds >= 100},
-      {'icon': '⏱️', 'title': '60 Minuti Totali', 'done': stats.totalMinutes >= 60},
-      {'icon': '🎯', 'title': 'Reazione < 300ms', 'done': (stats.bestReactionTime ?? 999) < 300},
+      {
+        'icon': '🏆',
+        'title': tr.firstWorkout,
+        'done': stats.totalWorkouts >= 1
+      },
+      {
+        'icon': '💪',
+        'title': tr.tenWorkouts,
+        'done': stats.totalWorkouts >= 10
+      },
+      {'icon': '🔥', 'title': tr.threeDayStreak, 'done': stats.streak >= 3},
+      {
+        'icon': '⚡',
+        'title': tr.hundredRounds,
+        'done': stats.totalRounds >= 100
+      },
+      {
+        'icon': '⏱️',
+        'title': tr.sixtyMinutes,
+        'done': stats.totalMinutes >= 60
+      },
+      {
+        'icon': '🎯',
+        'title': tr.reactionUnder300,
+        'done': (stats.bestReactionTime ?? 999) < 300
+      },
     ];
 
     return Wrap(
@@ -455,10 +483,13 @@ class ProfileScreen extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: done ? AppColors.primaryStart.withOpacity(0.2) : AppColors.backgroundCard,
+            color: done
+                ? AppColors.primaryStart.withOpacity(0.2)
+                : AppColors.backgroundCard,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: done ? AppColors.primaryStart : Colors.grey.withOpacity(0.3),
+              color:
+                  done ? AppColors.primaryStart : Colors.grey.withOpacity(0.3),
             ),
           ),
           child: Row(
@@ -476,7 +507,8 @@ class ProfileScreen extends StatelessWidget {
               ),
               if (done) ...[
                 const SizedBox(width: 4),
-                Icon(Icons.check_circle, color: AppColors.primaryStart, size: 14),
+                Icon(Icons.check_circle,
+                    color: AppColors.primaryStart, size: 14),
               ],
             ],
           ),
@@ -487,17 +519,25 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _buildWeeklyActivity(BuildContext context, StatsProvider stats) {
     final now = DateTime.now();
-    final weekDays = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
-    
+    final weekDays = [
+      tr.monday,
+      tr.tuesday,
+      tr.wednesday,
+      tr.thursday,
+      tr.friday,
+      tr.saturday,
+      tr.sunday
+    ];
+
     // Count workouts per day this week
     final weekActivity = List.generate(7, (i) {
       final day = now.subtract(Duration(days: 6 - i));
       final dayStart = DateTime(day.year, day.month, day.day);
       final dayEnd = dayStart.add(const Duration(days: 1));
-      
-      return stats.stats.where((s) => 
-        s.date.isAfter(dayStart) && s.date.isBefore(dayEnd)
-      ).length;
+
+      return stats.stats
+          .where((s) => s.date.isAfter(dayStart) && s.date.isBefore(dayEnd))
+          .length;
     });
 
     final maxWorkouts = weekActivity.reduce((a, b) => a > b ? a : b);
@@ -527,7 +567,10 @@ class ProfileScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: count > 0
                         ? LinearGradient(
-                            colors: [AppColors.primaryStart, AppColors.primaryEnd],
+                            colors: [
+                              AppColors.primaryStart,
+                              AppColors.primaryEnd
+                            ],
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                           )
@@ -541,7 +584,9 @@ class ProfileScreen extends StatelessWidget {
               Text(
                 weekDays[i],
                 style: TextStyle(
-                  color: isToday ? AppColors.primaryStart : AppColors.textSecondary,
+                  color: isToday
+                      ? AppColors.primaryStart
+                      : AppColors.textSecondary,
                   fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   fontSize: 12,
                 ),
@@ -574,7 +619,7 @@ class ProfileScreen extends StatelessWidget {
           Icon(Icons.cloud_off, color: AppColors.textSecondary, size: 48),
           const SizedBox(height: 12),
           Text(
-            'Accedi per sincronizzare',
+            tr.loginToSync,
             style: TextStyle(
               color: Colors.white,
               fontSize: 18,
@@ -583,7 +628,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Le tue statistiche sono salvate solo su questo dispositivo. Accedi per sincronizzarle nel cloud.',
+            tr.loginToSyncData,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           ),
@@ -600,7 +645,7 @@ class ProfileScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.secondary,
               ),
-              child: const Text('ACCEDI O REGISTRATI'),
+              child: Text(tr.loginOrRegister),
             ),
           ),
         ],
@@ -622,45 +667,52 @@ class ProfileScreen extends StatelessWidget {
           _buildLegalTile(
             context,
             icon: Icons.privacy_tip,
-            title: 'Privacy Policy',
+            title: tr.privacyPolicy,
             url: 'https://timerinfo.it/privacy.html',
           ),
           Divider(color: Colors.white.withOpacity(0.1), height: 1),
           _buildLegalTile(
             context,
             icon: Icons.description,
-            title: 'Termini di Servizio',
+            title: tr.termsOfService,
             url: 'https://timerinfo.it/terms.html',
           ),
           Divider(color: Colors.white.withOpacity(0.1), height: 1),
           _buildLegalTile(
             context,
             icon: Icons.info_outline,
-            title: 'Versione App',
+            title: tr.appVersion,
             subtitle: '1.0.0',
           ),
           Divider(color: Colors.white.withOpacity(0.1), height: 1),
           _buildLegalTile(
             context,
             icon: Icons.email_outlined,
-            title: 'Contattaci',
+            title: tr.contactUs,
             url: 'mailto:timerinfoitaly@gmail.com',
           ),
           // GDPR Features (only for logged-in users)
-          if (isLoggedIn) ...[ 
+          if (isLoggedIn) ...[
             Divider(color: Colors.white.withOpacity(0.1), height: 1),
             ListTile(
               leading: Icon(Icons.download, color: AppColors.secondary),
-              title: Text('Esporta i miei dati', style: TextStyle(color: Colors.white)),
-              subtitle: Text('Download JSON', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-              trailing: Icon(Icons.chevron_right, color: AppColors.textSecondary, size: 18),
+              title: Text('Esporta i miei dati',
+                  style: TextStyle(color: Colors.white)),
+              subtitle: Text('Download JSON',
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              trailing: Icon(Icons.chevron_right,
+                  color: AppColors.textSecondary, size: 18),
               onTap: () => _showExportDataDialog(context),
             ),
             Divider(color: Colors.white.withOpacity(0.1), height: 1),
             ListTile(
               leading: Icon(Icons.delete_forever, color: Colors.red),
-              title: Text('Elimina account', style: TextStyle(color: Colors.red)),
-              subtitle: Text('Azione irreversibile', style: TextStyle(color: Colors.red.withOpacity(0.7), fontSize: 12)),
+              title:
+                  Text('Elimina account', style: TextStyle(color: Colors.red)),
+              subtitle: Text('Azione irreversibile',
+                  style: TextStyle(
+                      color: Colors.red.withOpacity(0.7), fontSize: 12)),
               trailing: Icon(Icons.chevron_right, color: Colors.red, size: 18),
               onTap: () => _showDeleteAccountDialog(context),
             ),
@@ -670,7 +722,8 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLegalTile(BuildContext context, {
+  Widget _buildLegalTile(
+    BuildContext context, {
     required IconData icon,
     required String title,
     String? subtitle,
@@ -679,18 +732,21 @@ class ProfileScreen extends StatelessWidget {
     return ListTile(
       leading: Icon(icon, color: AppColors.textSecondary),
       title: Text(title, style: TextStyle(color: Colors.white)),
-      subtitle: subtitle != null 
-          ? Text(subtitle, style: TextStyle(color: AppColors.textSecondary, fontSize: 12))
+      subtitle: subtitle != null
+          ? Text(subtitle,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12))
           : null,
-      trailing: url != null 
+      trailing: url != null
           ? Icon(Icons.open_in_new, color: AppColors.textSecondary, size: 18)
           : null,
-      onTap: url != null ? () async {
-        final uri = Uri.parse(url);
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
-      } : null,
+      onTap: url != null
+          ? () async {
+              final uri = Uri.parse(url);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            }
+          : null,
     );
   }
 
@@ -705,13 +761,13 @@ class ProfileScreen extends StatelessWidget {
               backgroundColor: AppColors.backgroundCard,
               title: Text('Logout', style: TextStyle(color: Colors.white)),
               content: Text(
-                'Vuoi disconnetterti?',
+                tr.logoutConfirm,
                 style: TextStyle(color: AppColors.textSecondary),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: Text('Annulla'),
+                  child: Text(tr.cancel),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
@@ -765,7 +821,8 @@ class ProfileScreen extends StatelessWidget {
           children: [
             CircularProgressIndicator(color: AppColors.secondary),
             SizedBox(height: 16),
-            Text('Download in corso...', style: TextStyle(color: AppColors.textSecondary)),
+            Text('Download in corso...',
+                style: TextStyle(color: AppColors.textSecondary)),
           ],
         ),
       ),
@@ -774,12 +831,13 @@ class ProfileScreen extends StatelessWidget {
     try {
       final apiService = ApiService();
       final data = await apiService.exportUserData(token);
-      
+
       // Convert to pretty JSON
       final jsonString = JsonEncoder.withIndent('  ').convert(data);
-      final fileName = 'flow_timer_data_${DateTime.now().millisecondsSinceEpoch}.json';
+      final fileName =
+          'flow_timer_data_${DateTime.now().millisecondsSinceEpoch}.json';
 
-        Navigator.pop(context); // Close loading
+      Navigator.pop(context); // Close loading
 
       // Share file
       await Share.share(
@@ -797,7 +855,7 @@ class ProfileScreen extends StatelessWidget {
       }
     } catch (e) {
       Navigator.pop(context); // Close loading
-      
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

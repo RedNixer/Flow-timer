@@ -44,7 +44,8 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
       setState(() {
         _gameState = GameState.finished;
       });
-      _audioService.playRoundEnd();
+      // Use beep instead of voice
+      _audioService.playCountdownBeep();
       return;
     }
 
@@ -60,8 +61,8 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
           _gameState = GameState.react;
           _signalTime = DateTime.now();
         });
-        // Haptic feedback + sound
-        _audioService.playRoundStart();
+        // Haptic feedback + beep (no voice)
+        _audioService.playCountdownBeep();
       }
     });
   }
@@ -70,7 +71,7 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
     if (_gameState == GameState.ready) {
       // Tapped too early!
       _waitTimer?.cancel();
-      _audioService.playReactionFail();
+      _audioService.vibrateShort();
       setState(() {
         _gameState = GameState.tooEarly;
       });
@@ -79,15 +80,16 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
       });
     } else if (_gameState == GameState.react) {
       // Good reaction!
-      final reactionTime = DateTime.now().difference(_signalTime!).inMilliseconds;
+      final reactionTime =
+          DateTime.now().difference(_signalTime!).inMilliseconds;
       _reactionTimes.add(reactionTime);
       _currentRound++;
-      _audioService.playReactionSuccess();
-      
+      _audioService.vibrateLong();
+
       setState(() {
         _gameState = GameState.result;
       });
-      
+
       Future.delayed(const Duration(milliseconds: 1500), () {
         _startNewRound();
       });
@@ -96,7 +98,8 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
 
   int get _averageTime {
     if (_reactionTimes.isEmpty) return 0;
-    return (_reactionTimes.reduce((a, b) => a + b) / _reactionTimes.length).round();
+    return (_reactionTimes.reduce((a, b) => a + b) / _reactionTimes.length)
+        .round();
   }
 
   int get _bestTime {
@@ -170,8 +173,8 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
         Text(
           'Wait for it...',
           style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-            color: AppColors.textSecondary,
-          ),
+                color: AppColors.textSecondary,
+              ),
         ),
         const SizedBox(height: 10),
         Text(
@@ -201,9 +204,9 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
         Text(
           'TAP NOW!',
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
         ),
       ],
     );
@@ -222,16 +225,16 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
         Text(
           'Too Early!',
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
         ),
         const SizedBox(height: 10),
         Text(
           'Wait for the green screen',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            color: Colors.white70,
-          ),
+                color: Colors.white70,
+              ),
         ),
       ],
     );
@@ -245,17 +248,17 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
         Text(
           '${lastTime}ms',
           style: Theme.of(context).textTheme.displayLarge?.copyWith(
-            fontSize: 80,
-            fontWeight: FontWeight.bold,
-            color: _getTimeColor(lastTime),
-          ),
+                fontSize: 80,
+                fontWeight: FontWeight.bold,
+                color: _getTimeColor(lastTime),
+              ),
         ),
         const SizedBox(height: 20),
         Text(
           _getTimeRating(lastTime),
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: _getTimeColor(lastTime),
-          ),
+                color: _getTimeColor(lastTime),
+              ),
         ),
         const SizedBox(height: 30),
         Text(
@@ -290,16 +293,23 @@ class _ReactionGameScreenState extends State<ReactionGameScreen> {
             style: Theme.of(context).textTheme.headlineLarge,
           ),
           const SizedBox(height: 40),
-          
+
           // Stats
-          _StatRow(label: 'Average', value: '${_averageTime}ms', color: AppColors.secondary),
+          _StatRow(
+              label: 'Average',
+              value: '${_averageTime}ms',
+              color: AppColors.secondary),
           const SizedBox(height: 16),
-          _StatRow(label: 'Best', value: '${_bestTime}ms', color: AppColors.accent),
+          _StatRow(
+              label: 'Best', value: '${_bestTime}ms', color: AppColors.accent),
           const SizedBox(height: 16),
-          _StatRow(label: 'Worst', value: '${_worstTime}ms', color: AppColors.primaryStart),
-          
+          _StatRow(
+              label: 'Worst',
+              value: '${_worstTime}ms',
+              color: AppColors.primaryStart),
+
           const SizedBox(height: 50),
-          
+
           SizedBox(
             width: double.infinity,
             height: 56,
@@ -367,15 +377,15 @@ class _StatRow extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: AppColors.textSecondary,
-            ),
+                  color: AppColors.textSecondary,
+                ),
           ),
           Text(
             value,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
           ),
         ],
       ),

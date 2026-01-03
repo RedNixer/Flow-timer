@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/timer_provider.dart';
 import '../utils/theme.dart';
+import '../utils/app_localizations.dart';
 import 'timer_screen.dart';
 
 class TimerConfigScreen extends StatefulWidget {
@@ -48,7 +49,7 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
           children: [
             // Header
             _buildHeader(context),
-            
+
             // Content
             Expanded(
               child: SingleChildScrollView(
@@ -58,7 +59,7 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                   children: [
                     // Work Time
                     _SettingRow(
-                      title: 'Tempo Lavoro',
+                      title: tr.workTime,
                       value: _exerciseTime,
                       color: AppColors.primaryStart,
                       icon: Icons.fitness_center,
@@ -68,10 +69,10 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                       formatValue: _formatDuration,
                       onChanged: (v) => setState(() => _exerciseTime = v),
                     ),
-                    
+
                     // Rest Time
                     _SettingRow(
-                      title: 'Tempo Riposo',
+                      title: tr.restTimeSetting,
                       value: _restTime,
                       color: AppColors.accent,
                       icon: Icons.pause_circle_outline,
@@ -81,9 +82,9 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                       formatValue: _formatDuration,
                       onChanged: (v) => setState(() => _restTime = v),
                     ),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Rounds & Cycles - Simplified inline
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -96,7 +97,7 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                           // Rounds
                           Expanded(
                             child: _InlineCounter(
-                              title: 'Round',
+                              title: tr.round,
                               value: _rounds,
                               color: AppColors.secondary,
                               icon: Icons.repeat,
@@ -114,7 +115,7 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                           // Cycles
                           Expanded(
                             child: _InlineCounter(
-                              title: 'Cicli',
+                              title: tr.cycles,
                               value: _cycles,
                               color: Colors.purple,
                               icon: Icons.loop,
@@ -126,12 +127,12 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                         ],
                       ),
                     ),
-                    
+
                     const SizedBox(height: 8),
-                    
+
                     // Cycle Rest Time
                     _SettingRow(
-                      title: 'Riposo tra Cicli',
+                      title: tr.restBetweenCycles,
                       value: _cycleRestTime,
                       color: Colors.deepPurple,
                       icon: Icons.coffee,
@@ -141,18 +142,18 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                       formatValue: _formatDuration,
                       onChanged: (v) => setState(() => _cycleRestTime = v),
                     ),
-                    
+
                     const SizedBox(height: 16),
-                    
+
                     // Summary Card
                     _buildSummary(),
-                    
+
                     const SizedBox(height: 100),
                   ],
                 ),
               ),
             ),
-            
+
             // Start Button
             _buildStartButton(context),
           ],
@@ -174,7 +175,8 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
                 color: Colors.white.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+              child:
+                  const Icon(Icons.arrow_back, color: Colors.white, size: 20),
             ),
           ),
           const SizedBox(width: 16),
@@ -183,16 +185,16 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Configura Timer',
+                  tr.configureTimer,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
                 Text(
-                  'Durata totale: ${_formatDuration(_totalDuration)}',
+                  '${tr.totalDurationLabel}: ${_formatDuration(_totalDuration)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.accent,
-                  ),
+                        color: AppColors.accent,
+                      ),
                 ),
               ],
             ),
@@ -220,11 +222,11 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
       child: Column(
         children: [
           Text(
-            'RIEPILOGO',
+            tr.summary,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
-              letterSpacing: 2,
-            ),
+                  color: AppColors.textSecondary,
+                  letterSpacing: 2,
+                ),
           ),
           const SizedBox(height: 12),
           Row(
@@ -233,13 +235,13 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
               _SummaryItem(
                 icon: Icons.fitness_center,
                 value: _formatDuration(_exerciseTime),
-                label: 'Lavoro',
+                label: tr.workLabel,
                 color: AppColors.primaryStart,
               ),
               _SummaryItem(
                 icon: Icons.pause,
                 value: _formatDuration(_restTime),
-                label: 'Riposo',
+                label: tr.restLabel,
                 color: AppColors.accent,
               ),
               _SummaryItem(
@@ -277,15 +279,16 @@ class _TimerConfigScreenState extends State<TimerConfigScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28),
+              const Icon(Icons.play_arrow_rounded,
+                  color: Colors.white, size: 28),
               const SizedBox(width: 8),
               Text(
-                'AVVIA TIMER',
+                tr.startTimer,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
-                ),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
               ),
             ],
           ),
@@ -368,13 +371,14 @@ class _SettingRow extends StatelessWidget {
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
@@ -382,9 +386,9 @@ class _SettingRow extends StatelessWidget {
                 child: Text(
                   formatValue(value),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                  ),
+                        color: color,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
               ),
             ],
@@ -393,11 +397,15 @@ class _SettingRow extends StatelessWidget {
           Row(
             children: [
               GestureDetector(
-                onTap: value > min ? () => onChanged((value - step).clamp(min, max)) : null,
+                onTap: value > min
+                    ? () => onChanged((value - step).clamp(min, max))
+                    : null,
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: value > min ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                    color: value > min
+                        ? color.withValues(alpha: 0.2)
+                        : Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -416,7 +424,8 @@ class _SettingRow extends StatelessWidget {
                     thumbColor: color,
                     overlayColor: color.withValues(alpha: 0.1),
                     trackHeight: 6,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+                    thumbShape:
+                        const RoundSliderThumbShape(enabledThumbRadius: 10),
                   ),
                   child: Slider(
                     value: value.toDouble(),
@@ -429,11 +438,15 @@ class _SettingRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: value < max ? () => onChanged((value + step).clamp(min, max)) : null,
+                onTap: value < max
+                    ? () => onChanged((value + step).clamp(min, max))
+                    : null,
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: value < max ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.05),
+                    color: value < max
+                        ? color.withValues(alpha: 0.2)
+                        : Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -485,8 +498,8 @@ class _InlineCounter extends StatelessWidget {
             Text(
               title,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+                    color: AppColors.textSecondary,
+                  ),
             ),
           ],
         ),
@@ -508,9 +521,9 @@ class _InlineCounter extends StatelessWidget {
               child: Text(
                 '$value',
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                ),
+                      color: color,
+                      fontWeight: FontWeight.bold,
+                    ),
               ),
             ),
             GestureDetector(
@@ -550,15 +563,15 @@ class _SummaryItem extends StatelessWidget {
         Text(
           value,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: color,
-            fontWeight: FontWeight.bold,
-          ),
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
         ),
         Text(
           label,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-          ),
+                color: AppColors.textSecondary,
+              ),
         ),
       ],
     );
