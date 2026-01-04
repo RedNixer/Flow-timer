@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![FLOW Timer Logo](sito%20web/resources/app-icon.png)
+<img src="sito%20web/resources/app-icon.png" alt="FLOW Timer Logo" width="120">
 
 **Train Like a Champion**
 
