@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/workout.dart';
 import '../utils/theme.dart';
+import '../utils/app_localizations.dart';
+import '../utils/localized_workouts.dart';
 
 class WorkoutCard extends StatelessWidget {
   final Workout workout;
@@ -51,7 +53,7 @@ class WorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _getTypeColor();
-    
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -108,7 +110,7 @@ class WorkoutCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              
+
               // Content
               Expanded(
                 child: Column(
@@ -118,15 +120,19 @@ class WorkoutCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            workout.title,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            LocalizedWorkouts.getTitleFor(workout),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ),
                         if (isLocked)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: Colors.orange.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(8),
@@ -134,9 +140,14 @@ class WorkoutCard extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.lock, color: Colors.orange, size: 14),
+                                Icon(Icons.lock,
+                                    color: Colors.orange, size: 14),
                                 const SizedBox(width: 4),
-                                Text('PRO', style: TextStyle(color: Colors.orange, fontSize: 10, fontWeight: FontWeight.bold)),
+                                Text('PRO',
+                                    style: TextStyle(
+                                        color: Colors.orange,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ),
@@ -144,10 +155,10 @@ class WorkoutCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      workout.description,
+                      LocalizedWorkouts.getDescriptionFor(workout),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
+                            color: AppColors.textSecondary,
+                          ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -156,7 +167,7 @@ class WorkoutCard extends StatelessWidget {
                       children: [
                         _InfoChip(
                           icon: Icons.timer,
-                          label: workout.isInteractive 
+                          label: workout.isInteractive
                               ? '${workout.totalRounds} rounds'
                               : '${(workout.roundDuration * workout.totalRounds / 60).round()} min',
                           color: color,
@@ -172,7 +183,7 @@ class WorkoutCard extends StatelessWidget {
                   ],
                 ),
               ),
-              
+
               // Arrow
               Container(
                 width: 40,
@@ -197,17 +208,17 @@ class WorkoutCard extends StatelessWidget {
   String _getIntensityLabel() {
     switch (workout.type) {
       case WorkoutType.hiit:
-        return 'Alta';
+        return tr.intensityHigh;
       case WorkoutType.cardio:
-        return 'Media';
+        return tr.intensityMedium;
       case WorkoutType.strength:
-        return 'Alta';
+        return tr.intensityHigh;
       case WorkoutType.combat:
-        return 'Alta';
+        return tr.intensityHigh;
       case WorkoutType.tabata:
-        return 'Massima';
+        return tr.intensityMax;
       case WorkoutType.custom:
-        return 'Variabile';
+        return tr.intensityVariable;
     }
   }
 }

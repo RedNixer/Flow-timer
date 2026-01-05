@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/workout_card.dart';
 import '../utils/theme.dart';
 import '../utils/app_localizations.dart';
+import '../utils/localized_workouts.dart';
 import '../models/workout.dart';
 import '../services/ad_service.dart';
 import 'timer_screen.dart';
@@ -449,7 +450,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                workout.title,
+                                LocalizedWorkouts.getTitleFor(workout),
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleLarge
@@ -459,7 +460,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                                     ),
                               ),
                               Text(
-                                workout.description,
+                                LocalizedWorkouts.getDescriptionFor(workout),
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
@@ -496,7 +497,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                     ],
 
                     // Instructions
-                    if (workout.instructions != null) ...[
+                    if (LocalizedWorkouts.getInstructionsFor(workout) !=
+                        null) ...[
                       Text(
                         tr.instructions,
                         style: TextStyle(
@@ -517,7 +519,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                           ),
                         ),
                         child: Text(
-                          workout.instructions!,
+                          LocalizedWorkouts.getInstructionsFor(workout)!,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 14,
