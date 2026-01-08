@@ -10,6 +10,7 @@ error_reporting(0);
 require_once '../config.php';
 require_once '../middleware/rate_limit.php';
 require_once '../../includes/jwt.php';
+require_once '../../includes/validation.php';
 
 if ($pdo === null) {
     http_response_code(500);
@@ -36,6 +37,13 @@ if (!$email) {
 }
 
 $password = $input['password'];
+
+// Prevent bcrypt DoS with extremely long passwords
+if (strlen($password) > 128) {
+    http_response_code(400);
+    echo json_encode(["error" => "Invalid credentials"]);
+    exit;
+}
 
 try {
     $stmt = $pdo->prepare("SELECT id, email, username, password_hash, is_premium, subscription_plan, premium_until, created_at FROM users WHERE email = ?");

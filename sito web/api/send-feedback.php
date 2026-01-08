@@ -2,6 +2,8 @@
 ini_set('display_errors', 0);
 error_reporting(0);
 
+require_once __DIR__ . '/includes/validation.php';
+
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST');
@@ -32,10 +34,30 @@ if (empty($data['suggestion'])) {
     exit();
 }
 
-$name = htmlspecialchars($data['name'] ?? 'Anonymous');
-$email = htmlspecialchars($data['email'] ?? 'Not provided');
-$category = htmlspecialchars($data['category'] ?? 'other');
-$suggestion = htmlspecialchars($data['suggestion']);
+// Validate suggestion length (max 5000 chars)
+if (strlen($data['suggestion']) > 5000) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'error' => 'Messaggio troppo lungo (max 5000 caratteri)']);
+    exit();
+}
+
+// Sanitize and validate inputs
+$name = htmlspecialchars(InputValidator::sanitizeString($data['name'] ?? 'Anonymous', 100));
+
+// Validate email if provided
+$email = $data['email'] ?? '';
+if (!empty($email)) {
+    $emailValidation = InputValidator::validateEmail($email);
+    $email = $emailValidation['valid'] ? htmlspecialchars($emailValidation['sanitized']) : 'Formato non valido';
+} else {
+    $email = 'Non fornita';
+}
+
+// Validate category against whitelist
+$allowedCategories = ['feature', 'improvement', 'bug', 'other'];
+$category = InputValidator::validateCategory($data['category'] ?? '', $allowedCategories, 'other');
+
+$suggestion = htmlspecialchars(InputValidator::sanitizeString($data['suggestion'], 5000));
 $date = date('d/m/Y H:i:s');
 
 $categoryEmoji = [

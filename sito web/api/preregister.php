@@ -2,6 +2,8 @@
 ini_set('display_errors', 0);
 error_reporting(0);
 
+require_once __DIR__ . '/includes/validation.php';
+
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST');
@@ -77,7 +79,10 @@ if (!$email) {
 }
 
 $date = date('d/m/Y H:i:s');
-$phone = htmlspecialchars($data['phone'] ?? '');
+
+// Validate phone number using InputValidator
+$phoneValidation = InputValidator::validatePhone($data['phone'] ?? '');
+$phone = $phoneValidation['sanitized'];
 
 // Create Telegram message
 $message = "🚀 *NUOVA PRE-REGISTRAZIONE*\n\n";

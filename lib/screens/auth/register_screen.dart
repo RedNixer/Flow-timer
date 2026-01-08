@@ -15,6 +15,8 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -24,6 +26,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -42,8 +46,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email,
         _passwordController.text,
         _usernameController.text.trim(),
+        firstName: _firstNameController.text.trim(),
+        lastName: _lastNameController.text.trim(),
       );
-      
+
       // Registration successful - check for team invite
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -53,11 +59,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             duration: Duration(seconds: 2),
           ),
         );
-        
+
         // Check if user has a team invite
         try {
           final teamData = await ApiService().checkTeamInvite(email);
-          
+
           if (teamData['has_team'] == true && mounted) {
             // Navigate to team welcome screen
             Navigator.of(context).pushAndRemoveUntil(
@@ -75,7 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         } catch (_) {
           // Ignore team check errors, just proceed to home
         }
-        
+
         // No team, go to home
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -86,7 +92,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Errore: ${e.toString().replaceAll('Exception: ', '')}'),
+            content:
+                Text('Errore: ${e.toString().replaceAll('Exception: ', '')}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -140,6 +147,58 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 40),
 
+                  // First Name Field
+                  TextFormField(
+                    controller: _firstNameController,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'Nome',
+                      labelStyle: TextStyle(color: AppColors.textSecondary),
+                      prefixIcon: Icon(Icons.badge_outlined,
+                          color: AppColors.primaryStart),
+                      filled: true,
+                      fillColor: AppColors.backgroundCard,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Inserisci il tuo nome';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Last Name Field
+                  TextFormField(
+                    controller: _lastNameController,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: 'Cognome',
+                      labelStyle: TextStyle(color: AppColors.textSecondary),
+                      prefixIcon:
+                          Icon(Icons.badge, color: AppColors.primaryStart),
+                      filled: true,
+                      fillColor: AppColors.backgroundCard,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Inserisci il tuo cognome';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
                   // Username Field
                   TextFormField(
                     controller: _usernameController,
@@ -147,7 +206,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       labelText: 'Username',
                       labelStyle: TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: Icon(Icons.person, color: AppColors.primaryStart),
+                      prefixIcon:
+                          Icon(Icons.person, color: AppColors.primaryStart),
                       filled: true,
                       fillColor: AppColors.backgroundCard,
                       border: OutlineInputBorder(
@@ -162,6 +222,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       if (value.length < 3) {
                         return 'Username troppo corto (min 3 caratteri)';
                       }
+                      // Check for valid characters (alphanumeric + underscore)
+                      if (!RegExp(r'^[a-zA-Z0-9_]+$').hasMatch(value)) {
+                        return 'Solo lettere, numeri e underscore';
+                      }
                       return null;
                     },
                   ),
@@ -175,7 +239,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       labelText: 'Email',
                       labelStyle: TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: Icon(Icons.email, color: AppColors.primaryStart),
+                      prefixIcon:
+                          Icon(Icons.email, color: AppColors.primaryStart),
                       filled: true,
                       fillColor: AppColors.backgroundCard,
                       border: OutlineInputBorder(
@@ -203,10 +268,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       labelText: 'Password',
                       labelStyle: TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: Icon(Icons.lock, color: AppColors.primaryStart),
+                      prefixIcon:
+                          Icon(Icons.lock, color: AppColors.primaryStart),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                          _isPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
                           color: AppColors.textSecondary,
                         ),
                         onPressed: () {
@@ -242,15 +310,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     decoration: InputDecoration(
                       labelText: 'Conferma Password',
                       labelStyle: TextStyle(color: AppColors.textSecondary),
-                      prefixIcon: Icon(Icons.lock_outline, color: AppColors.primaryStart),
+                      prefixIcon: Icon(Icons.lock_outline,
+                          color: AppColors.primaryStart),
                       suffixIcon: IconButton(
                         icon: Icon(
-                          _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                          _isConfirmPasswordVisible
+                              ? Icons.visibility
+                              : Icons.visibility_off,
                           color: AppColors.textSecondary,
                         ),
                         onPressed: () {
                           setState(() {
-                            _isConfirmPasswordVisible = !_isConfirmPasswordVisible;
+                            _isConfirmPasswordVisible =
+                                !_isConfirmPasswordVisible;
                           });
                         },
                       ),
@@ -329,11 +401,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ],
                   ),
                   const SizedBox(height: 30),
-                  
+
                   // Divider
                   Row(
                     children: [
-                      Expanded(child: Divider(color: AppColors.textSecondary.withOpacity(0.3))),
+                      Expanded(
+                          child: Divider(
+                              color: AppColors.textSecondary.withOpacity(0.3))),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
@@ -341,11 +415,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                       ),
-                      Expanded(child: Divider(color: AppColors.textSecondary.withOpacity(0.3))),
+                      Expanded(
+                          child: Divider(
+                              color: AppColors.textSecondary.withOpacity(0.3))),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  
+
                   // Guest Button
                   SizedBox(
                     width: double.infinity,
@@ -359,7 +435,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           (route) => false,
                         );
                       },
-                      icon: Icon(Icons.person_outline, color: AppColors.textSecondary),
+                      icon: Icon(Icons.person_outline,
+                          color: AppColors.textSecondary),
                       label: Text(
                         'Continua come Ospite',
                         style: TextStyle(
@@ -368,7 +445,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: AppColors.textSecondary.withOpacity(0.5)),
+                        side: BorderSide(
+                            color: AppColors.textSecondary.withOpacity(0.5)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

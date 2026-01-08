@@ -4,6 +4,7 @@ error_reporting(0);
 
 require_once '../config.php';
 require_once '../../includes/auth_middleware.php';
+require_once '../../includes/validation.php';
 
 if ($pdo === null) {
     http_response_code(500);
@@ -21,6 +22,13 @@ if (!isset($input['stats']) || !is_array($input['stats'])) {
 
 $stats = $input['stats'];
 
+// Limit number of stats per request to prevent abuse
+if (count($stats) > 100) {
+    http_response_code(400);
+    echo json_encode(["error" => "Too many stats in single request (max 100)"]);
+    exit;
+}
+
 try {
     $pdo->beginTransaction();
 
@@ -28,11 +36,16 @@ try {
     $stmt = $pdo->prepare("INSERT INTO workout_stats (user_id, workout_title, workout_type, duration_seconds, rounds_completed, completed_at) VALUES (?, ?, ?, ?, ?, ?)");
 
     foreach ($stats as $stat) {
-        $workout_title = $stat['workout_title'] ?? '';
-        $workout_type = $stat['workout_type'] ?? '';
-        $duration_seconds = (int) ($stat['duration_seconds'] ?? 0);
-        $rounds_completed = (int) ($stat['rounds_completed'] ?? 0);
-        $completed_at = $stat['completed_at'] ?? date('Y-m-d H:i:s');
+        // Validate and sanitize string fields (max lengths)
+        $workout_title = InputValidator::sanitizeString($stat['workout_title'] ?? '', 100);
+        $workout_type = InputValidator::sanitizeString($stat['workout_type'] ?? '', 50);
+
+        // Validate numeric fields with reasonable ranges
+        $duration_seconds = InputValidator::validateInt($stat['duration_seconds'] ?? 0, 0, 86400); // Max 24h
+        $rounds_completed = InputValidator::validateInt($stat['rounds_completed'] ?? 0, 0, 1000); // Max 1000 rounds
+
+        // Validate datetime format
+        $completed_at = InputValidator::validateDateTime($stat['completed_at'] ?? '');
 
         if ($stmt->execute([$userId, $workout_title, $workout_type, $duration_seconds, $rounds_completed, $completed_at])) {
             $inserted++;

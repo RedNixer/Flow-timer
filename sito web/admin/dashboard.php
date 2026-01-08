@@ -58,11 +58,12 @@ if ($pdo === null) {
     <div class="container">
         <div class="header">
             <h1>🎮 Dashboard Admin</h1>
-            <div class="nav-links">
-                <a href="teams.php" class="nav-team">🏆 Team</a>
-                <a href="coaches.php" class="nav-coach">👨‍🏫 Coach</a>
+            <nav class="nav">
+                <a href="dashboard.php" class="active">Utenti</a>
+                <a href="teams.php">Team</a>
+                <a href="coaches.php">Coach</a>
                 <a href="logout.php" class="logout">Logout</a>
-            </div>
+            </nav>
         </div>
 
         <?php if ($error): ?>

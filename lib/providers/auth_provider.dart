@@ -9,12 +9,12 @@ typedef TokenChangeCallback = void Function(String? token);
 
 class AuthProvider with ChangeNotifier {
   final ApiService _apiService = ApiService();
-  
+
   User? _user;
   String? _token;
   bool _isLoading = false;
   String? _lastError;
-  
+
   // Callbacks for other providers
   final List<TokenChangeCallback> _tokenListeners = [];
 
@@ -83,21 +83,21 @@ class AuthProvider with ChangeNotifier {
     _isLoading = true;
     _lastError = null;
     notifyListeners();
-    
+
     try {
       final response = await _apiService.login(email, password);
-      
+
       _token = response['token'];
       _user = User.fromJson(response['user']);
 
       // Save token securely
       await SecureStorageService.saveAuthToken(_token!);
-      
+
       // Also save refresh token if provided
       if (response['refresh_token'] != null) {
         await SecureStorageService.saveRefreshToken(response['refresh_token']);
       }
-      
+
       // Notify listeners (like StatsProvider) about new token
       _notifyTokenListeners();
 
@@ -122,21 +122,33 @@ class AuthProvider with ChangeNotifier {
   }
 
   /// Register
-  Future<void> register(String email, String password, String username) async {
+  Future<void> register(
+    String email,
+    String password,
+    String username, {
+    String? firstName,
+    String? lastName,
+  }) async {
     _isLoading = true;
     _lastError = null;
     notifyListeners();
-    
+
     try {
-      final response = await _apiService.register(email, password, username);
-      
+      final response = await _apiService.register(
+        email,
+        password,
+        username,
+        firstName: firstName,
+        lastName: lastName,
+      );
+
       _token = response['token'];
       _user = User.fromJson(response['user']);
 
       // Save token
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('auth_token', _token!);
-      
+
       // Notify listeners about new token
       _notifyTokenListeners();
 
@@ -208,15 +220,15 @@ class AuthProvider with ChangeNotifier {
 
       debugPrint('Attempting token refresh...');
       final response = await _apiService.refreshAccessToken(refreshToken);
-      
+
       _token = response['token'];
       await SecureStorageService.saveAuthToken(_token!);
-      
+
       // Update user data if provided
       if (response['user'] != null) {
         _user = User.fromJson(response['user']);
       }
-      
+
       debugPrint('Token refresh successful');
       _notifyTokenListeners();
       notifyListeners();
@@ -236,7 +248,7 @@ class AuthProvider with ChangeNotifier {
   /// Check if current token is valid, attempt refresh if not
   Future<String?> getValidToken() async {
     if (_token == null) return null;
-    
+
     try {
       // Try a quick API call to verify token
       await _apiService.getMe(_token!);
@@ -253,4 +265,3 @@ class AuthProvider with ChangeNotifier {
     }
   }
 }
-

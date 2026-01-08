@@ -42,6 +42,7 @@ if ($pdo) {
             <a href="dashboard.php" class="active">Dashboard</a>
             <a href="students.php">Studenti</a>
             <a href="workouts.php">Workout</a>
+            <a href="stats.php">Statistiche</a>
         </nav>
 
         <div class="card">

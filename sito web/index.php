@@ -449,7 +449,7 @@
 
                 <!-- Copyright -->
                 <div class="text-white text-sm">
-                    &copy; 2025 Point Fight. Fatto con ❤️ per gli atleti.
+                    &copy; 2026 Point Fight. Fatto con ❤️ per gli atleti.
                 </div>
             </div>
         </div>

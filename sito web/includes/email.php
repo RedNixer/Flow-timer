@@ -103,7 +103,7 @@ class PointFightEmail
                                 Train Like a Champion 💪
                             </p>
                             <p style="margin:0; font-size:12px; color:#4b5563;">
-                                © 2024 Point Fight. Tutti i diritti riservati.
+                                © 2026 Point Fight. Tutti i diritti riservati.
                             </p>
                         </td>
                     </tr>

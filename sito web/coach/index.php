@@ -75,9 +75,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" name="password" placeholder="La tua password" required>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Accedi</button>
-            <p style="margin-top:16px;text-align:center;">
-                <a href="forgot-password.php" style="color:var(--primary);">Password dimenticata?</a>
-            </p>
         </form>
     </div>
 </body>

@@ -27,7 +27,8 @@ class NetworkException extends ApiException {
 }
 
 class AuthException extends ApiException {
-  AuthException([String message = 'Sessione scaduta, effettua nuovamente il login'])
+  AuthException(
+      [String message = 'Sessione scaduta, effettua nuovamente il login'])
       : super(message, statusCode: 401, errorCode: 'auth_error');
 }
 
@@ -58,13 +59,18 @@ class ApiService {
 
       switch (method) {
         case 'GET':
-          response = await http.get(url, headers: requestHeaders).timeout(timeout);
+          response =
+              await http.get(url, headers: requestHeaders).timeout(timeout);
           break;
         case 'POST':
-          response = await http.post(url, headers: requestHeaders, body: body).timeout(timeout);
+          response = await http
+              .post(url, headers: requestHeaders, body: body)
+              .timeout(timeout);
           break;
         case 'DELETE':
-          response = await http.delete(url, headers: requestHeaders, body: body).timeout(timeout);
+          response = await http
+              .delete(url, headers: requestHeaders, body: body)
+              .timeout(timeout);
           break;
         default:
           throw ApiException('Metodo HTTP non supportato');
@@ -81,7 +87,8 @@ class ApiService {
   }
 
   /// Parse response with error handling
-  Map<String, dynamic> _parseResponse(http.Response response, {int expectedStatus = 200}) {
+  Map<String, dynamic> _parseResponse(http.Response response,
+      {int expectedStatus = 200}) {
     try {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
 
@@ -119,15 +126,29 @@ class ApiService {
     return _parseResponse(response);
   }
 
-  Future<Map<String, dynamic>> register(String email, String password, String username) async {
+  Future<Map<String, dynamic>> register(
+    String email,
+    String password,
+    String username, {
+    String? firstName,
+    String? lastName,
+  }) async {
+    final body = <String, dynamic>{
+      'email': email,
+      'password': password,
+      'username': username,
+    };
+    if (firstName != null && firstName.isNotEmpty) {
+      body['first_name'] = firstName;
+    }
+    if (lastName != null && lastName.isNotEmpty) {
+      body['last_name'] = lastName;
+    }
+
     final response = await _makeRequest(
       method: 'POST',
       endpoint: '/auth/register.php',
-      body: jsonEncode({
-        'email': email,
-        'password': password,
-        'username': username,
-      }),
+      body: jsonEncode(body),
     );
 
     return _parseResponse(response, expectedStatus: 201);
@@ -160,13 +181,15 @@ class ApiService {
   // ============ STATS ============
 
   Future<Map<String, dynamic>> syncStats(String token, List<Stat> stats) async {
-    final statsJson = stats.map((s) => {
-      'workout_title': s.workoutTitle ?? '',
-      'workout_type': s.workoutType,
-      'duration_seconds': s.durationSeconds,
-      'rounds_completed': s.roundsCompleted ?? 0,
-      'completed_at': s.date.toIso8601String(),
-    }).toList();
+    final statsJson = stats
+        .map((s) => {
+              'workout_title': s.workoutTitle ?? '',
+              'workout_type': s.workoutType,
+              'duration_seconds': s.durationSeconds,
+              'rounds_completed': s.roundsCompleted ?? 0,
+              'completed_at': s.date.toIso8601String(),
+            })
+        .toList();
 
     final response = await _makeRequest(
       method: 'POST',
@@ -178,7 +201,8 @@ class ApiService {
     return _parseResponse(response);
   }
 
-  Future<List<Stat>> getStats(String token, {int limit = 100, int offset = 0}) async {
+  Future<List<Stat>> getStats(String token,
+      {int limit = 100, int offset = 0}) async {
     final response = await _makeRequest(
       method: 'GET',
       endpoint: '/stats/get.php?limit=$limit&offset=$offset',
@@ -188,13 +212,15 @@ class ApiService {
     final data = _parseResponse(response);
     final statsList = data['stats'] as List;
 
-    return statsList.map((json) => Stat(
-      date: DateTime.parse(json['completed_at'] as String),
-      workoutTitle: json['workout_title'] as String?,
-      workoutType: json['workout_type'] as String,
-      durationSeconds: json['duration_seconds'] as int,
-      roundsCompleted: json['rounds_completed'] as int?,
-    )).toList();
+    return statsList
+        .map((json) => Stat(
+              date: DateTime.parse(json['completed_at'] as String),
+              workoutTitle: json['workout_title'] as String?,
+              workoutType: json['workout_type'] as String,
+              durationSeconds: json['duration_seconds'] as int,
+              roundsCompleted: json['rounds_completed'] as int?,
+            ))
+        .toList();
   }
 
   // ============ PREMIUM ============
@@ -226,7 +252,8 @@ class ApiService {
     return _parseResponse(response);
   }
 
-  Future<List<Map<String, dynamic>>> getTeamWorkouts(int teamId, {String? token}) async {
+  Future<List<Map<String, dynamic>>> getTeamWorkouts(int teamId,
+      {String? token}) async {
     final response = await _makeRequest(
       method: 'GET',
       endpoint: '/teams/workouts.php?team_id=$teamId',
@@ -234,12 +261,12 @@ class ApiService {
     );
 
     final data = _parseResponse(response);
-    
+
     // Check if user was removed from team
     if (data['removed'] == true) {
       throw ApiException('Removed from team', errorCode: 'team_removed');
     }
-    
+
     return List<Map<String, dynamic>>.from(data['workouts'] ?? []);
   }
 
@@ -266,8 +293,8 @@ class ApiService {
     return _parseResponse(response);
   }
 
-
-  Future<Map<String, dynamic>> resetPassword(String email, String code, String newPassword) async {
+  Future<Map<String, dynamic>> resetPassword(
+      String email, String code, String newPassword) async {
     final response = await _makeRequest(
       method: 'POST',
       endpoint: '/auth/reset-password.php',

@@ -62,13 +62,39 @@ if ($user_email) {
 
 // Get workouts
 try {
-    $stmt = $pdo->prepare("
-        SELECT id, title, description, workout_type, round_duration, rest_duration, total_rounds, instructions
-        FROM team_workouts
-        WHERE team_id = ?
-        ORDER BY created_at DESC
-    ");
-    $stmt->execute([$team_id]);
+    // Get user_id from email for personal workout filtering
+    $user_id = null;
+    if ($user_email) {
+        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+        $stmt->execute([$user_email]);
+        $user = $stmt->fetch();
+        if ($user) {
+            $user_id = $user['id'];
+        }
+    }
+
+    // Filter: show team workouts (assigned_to NULL) + personal workouts for this user
+    if ($user_id) {
+        $stmt = $pdo->prepare("
+            SELECT tw.id, tw.title, tw.description, tw.workout_type, tw.round_duration, 
+                   tw.rest_duration, tw.total_rounds, tw.instructions, tw.assigned_to,
+                   CASE WHEN tw.assigned_to IS NOT NULL THEN 1 ELSE 0 END as is_personal
+            FROM team_workouts tw
+            WHERE tw.team_id = ? AND (tw.assigned_to IS NULL OR tw.assigned_to = ?)
+            ORDER BY tw.created_at DESC
+        ");
+        $stmt->execute([$team_id, $user_id]);
+    } else {
+        // No user - only show team workouts
+        $stmt = $pdo->prepare("
+            SELECT id, title, description, workout_type, round_duration, rest_duration, 
+                   total_rounds, instructions, 0 as is_personal
+            FROM team_workouts
+            WHERE team_id = ? AND assigned_to IS NULL
+            ORDER BY created_at DESC
+        ");
+        $stmt->execute([$team_id]);
+    }
     $workouts = $stmt->fetchAll();
 
     echo json_encode([

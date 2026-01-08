@@ -1,6 +1,8 @@
 class User {
   final int id;
   final String username;
+  final String? firstName;
+  final String? lastName;
   final String email;
   final bool isPremium;
   final String subscriptionPlan;
@@ -12,6 +14,8 @@ class User {
   User({
     required this.id,
     required this.username,
+    this.firstName,
+    this.lastName,
     required this.email,
     required this.isPremium,
     required this.subscriptionPlan,
@@ -21,10 +25,21 @@ class User {
     this.teamName,
   });
 
+  /// Full name from firstName + lastName
+  String get fullName {
+    final parts = [firstName, lastName].where((s) => s != null && s.isNotEmpty);
+    return parts.join(' ');
+  }
+
+  /// Display name: full name if available, otherwise username
+  String get displayName => fullName.isNotEmpty ? fullName : username;
+
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] as int,
       username: json['username'] as String,
+      firstName: json['first_name'] as String?,
+      lastName: json['last_name'] as String?,
       email: json['email'] as String,
       isPremium: json['is_premium'] == true || json['is_premium'] == 1,
       subscriptionPlan: json['subscription_plan'] as String? ?? 'none',
@@ -41,6 +56,8 @@ class User {
     return {
       'id': id,
       'username': username,
+      'first_name': firstName,
+      'last_name': lastName,
       'email': email,
       'is_premium': isPremium,
       'subscription_plan': subscriptionPlan,
@@ -54,6 +71,8 @@ class User {
   User copyWith({
     int? id,
     String? username,
+    String? firstName,
+    String? lastName,
     String? email,
     bool? isPremium,
     String? subscriptionPlan,
@@ -65,6 +84,8 @@ class User {
     return User(
       id: id ?? this.id,
       username: username ?? this.username,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
       email: email ?? this.email,
       isPremium: isPremium ?? this.isPremium,
       subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,

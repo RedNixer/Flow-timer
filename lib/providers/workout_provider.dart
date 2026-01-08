@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/workout.dart';
 import '../services/api_service.dart';
+import '../services/secure_storage_service.dart';
 
 class WorkoutProvider with ChangeNotifier {
   List<Workout> _customWorkouts = [];
@@ -20,27 +21,28 @@ class WorkoutProvider with ChangeNotifier {
 
   // Getters
   bool get isLoading => _isLoading;
-  
+
   List<Workout> get defaultWorkouts => Workout.defaultWorkouts;
-  
+
   List<Workout> get customWorkouts => _customWorkouts;
-  
+
   List<Workout> get teamWorkouts => _teamWorkouts;
-  
+
   int? get teamId => _teamId;
   String? get teamName => _teamName;
   bool get hasTeam => _teamId != null && _teamId! > 0;
-  
+
   // Team workouts appear first, then default, then custom
-  List<Workout> get workouts => [..._teamWorkouts, ...Workout.defaultWorkouts, ..._customWorkouts];
+  List<Workout> get workouts =>
+      [..._teamWorkouts, ...Workout.defaultWorkouts, ..._customWorkouts];
 
   // Check if a workout is unlocked (either not premium, or temporarily unlocked)
   bool isWorkoutUnlocked(Workout workout) {
     if (!workout.isPremium) return true; // Free workouts always unlocked
-    
+
     final expiration = _unlockedWorkouts[workout.id];
     if (expiration == null) return false;
-    
+
     // Check if still valid
     if (DateTime.now().isAfter(expiration)) {
       // Expired, remove it
@@ -148,22 +150,28 @@ class WorkoutProvider with ChangeNotifier {
   // Load team workouts from API
   Future<void> _loadTeamWorkouts() async {
     if (_teamId == null) return;
-    
+
     try {
-      final workoutsData = await ApiService().getTeamWorkouts(_teamId!);
-      
-      _teamWorkouts = workoutsData.map((data) => Workout(
-        id: 'team_${data['id']}',
-        title: '🏆 ${data['title']}',
-        description: data['description'] ?? '',
-        type: _parseWorkoutType(data['workout_type']),
-        roundDuration: data['round_duration'] ?? 60,
-        restDuration: data['rest_duration'] ?? 30,
-        totalRounds: data['total_rounds'] ?? 3,
-        instructions: data['instructions'],
-        isPremium: false, // Team workouts are always unlocked for team members
-      )).toList();
-      
+      // Get JWT token to identify user for personal workouts
+      final token = await SecureStorageService.getAuthToken();
+      final workoutsData =
+          await ApiService().getTeamWorkouts(_teamId!, token: token);
+
+      _teamWorkouts = workoutsData
+          .map((data) => Workout(
+                id: 'team_${data['id']}',
+                title: '🏆 ${data['title']}',
+                description: data['description'] ?? '',
+                type: _parseWorkoutType(data['workout_type']),
+                roundDuration: data['round_duration'] ?? 60,
+                restDuration: data['rest_duration'] ?? 30,
+                totalRounds: data['total_rounds'] ?? 3,
+                instructions: data['instructions'],
+                isPremium:
+                    false, // Team workouts are always unlocked for team members
+              ))
+          .toList();
+
       notifyListeners();
     } on ApiException catch (e) {
       if (e.errorCode == 'team_removed') {
@@ -178,13 +186,20 @@ class WorkoutProvider with ChangeNotifier {
 
   WorkoutType _parseWorkoutType(String? type) {
     switch (type) {
-      case 'hiit': return WorkoutType.hiit;
-      case 'cardio': return WorkoutType.cardio;
-      case 'strength': return WorkoutType.strength;
-      case 'combat': return WorkoutType.combat;
-      case 'tabata': return WorkoutType.tabata;
-      case 'custom': return WorkoutType.custom;
-      default: return WorkoutType.hiit;
+      case 'hiit':
+        return WorkoutType.hiit;
+      case 'cardio':
+        return WorkoutType.cardio;
+      case 'strength':
+        return WorkoutType.strength;
+      case 'combat':
+        return WorkoutType.combat;
+      case 'tabata':
+        return WorkoutType.tabata;
+      case 'custom':
+        return WorkoutType.custom;
+      default:
+        return WorkoutType.hiit;
     }
   }
 
@@ -208,7 +223,7 @@ class WorkoutProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final workoutsJson = prefs.getStringList('custom_workouts') ?? [];
-      
+
       _customWorkouts = workoutsJson
           .map((json) => _workoutFromJson(jsonDecode(json)))
           .whereType<Workout>()
@@ -226,10 +241,9 @@ class WorkoutProvider with ChangeNotifier {
   Future<void> _saveWorkouts() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final workoutsJson = _customWorkouts
-          .map((w) => jsonEncode(_workoutToJson(w)))
-          .toList();
-      
+      final workoutsJson =
+          _customWorkouts.map((w) => jsonEncode(_workoutToJson(w))).toList();
+
       await prefs.setStringList('custom_workouts', workoutsJson);
     } catch (e) {
       debugPrint('Error saving workouts: $e');
@@ -238,13 +252,13 @@ class WorkoutProvider with ChangeNotifier {
 
   // Free users limit
   static const int maxFreeWorkouts = 3;
-  
+
   // Check if user can add more workouts (for free users)
   bool canAddWorkout(bool isPremium) {
     if (isPremium) return true;
     return _customWorkouts.length < maxFreeWorkouts;
   }
-  
+
   // Get remaining slots for free users
   int getRemainingSlots(bool isPremium) {
     if (isPremium) return -1; // Unlimited
@@ -304,15 +318,15 @@ class WorkoutProvider with ChangeNotifier {
 
   // JSON serialization helpers
   Map<String, dynamic> _workoutToJson(Workout w) => {
-    'id': w.id,
-    'title': w.title,
-    'description': w.description,
-    'type': w.type.index,
-    'roundDuration': w.roundDuration,
-    'restDuration': w.restDuration,
-    'totalRounds': w.totalRounds,
-    'isInteractive': w.isInteractive,
-  };
+        'id': w.id,
+        'title': w.title,
+        'description': w.description,
+        'type': w.type.index,
+        'roundDuration': w.roundDuration,
+        'restDuration': w.restDuration,
+        'totalRounds': w.totalRounds,
+        'isInteractive': w.isInteractive,
+      };
 
   Workout? _workoutFromJson(Map<String, dynamic> json) {
     try {
